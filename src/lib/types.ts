@@ -1,10 +1,12 @@
+export type Unit = 'piece' | 'kg';
+
 export type Product = {
   id: string;
   name: string;
   description: string;
   price: number;
   stock: number;
-  unit: 'piece' | 'kg';
+  unit: Unit;
   imageUrl: string;
   imageHint: string;
 };
@@ -19,7 +21,7 @@ export type OrderItem = {
   name: string;
   price: number;
   quantity: number;
-  unit: 'piece' | 'kg';
+  unit: Unit;
 };
 
 export type Order = {

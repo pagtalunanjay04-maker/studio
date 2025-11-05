@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useAppContext } from '@/contexts/AppContext';
-import type { Product } from '@/lib/types';
+import type { Product, Unit } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -46,9 +46,10 @@ type ProductFormProps = {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   product?: Product | null;
+  defaultUnit?: Unit;
 };
 
-export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps) {
+export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: ProductFormProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -73,13 +74,13 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
           name: '',
           price: 0,
           stock: 0,
-          unit: 'piece',
+          unit: defaultUnit || 'piece',
         });
         setImagePreview(null);
       }
       setImageFile(null);
     }
-  }, [product, form, isOpen]);
+  }, [product, form, isOpen, defaultUnit]);
   
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -107,7 +108,7 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
     const newProductData: Product = {
       ...values,
       id: product?.id || `prod_${Date.now()}`,
-      description: product?.description || '',
+      description: '',
       imageUrl: imagePreview,
       imageHint: values.name.toLowerCase().split(' ').slice(0,2).join(' '),
     };
@@ -170,7 +171,7 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Unit</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!!product}>
                       <FormControl>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                       </FormControl>
