@@ -8,7 +8,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarContent,
-  SidebarFooter
+  SidebarFooter,
+  SidebarMenuBadge,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/shared/Logo';
 import {
@@ -18,23 +19,26 @@ import {
   Settings,
   LogOut,
   UserCircle,
+  Eye,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 
 export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { dispatch, shopInfo } = useAppContext();
+  const { dispatch, shopInfo, orders } = useAppContext();
 
   const handleLogout = () => {
     dispatch({ type: 'ADMIN_LOGOUT' });
     router.push('/admin/login');
   };
 
+  const newOrderCount = orders.filter(order => order.status === 'new').length;
+
   const navItems = [
     { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/inventory', label: 'Inventory', icon: Boxes },
-    { href: '/admin/orders', label: 'Orders', icon: ClipboardList },
+    { href: '/admin/orders', label: 'Orders', icon: ClipboardList, badge: newOrderCount > 0 ? newOrderCount : undefined },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
@@ -54,6 +58,7 @@ export function AdminSidebar() {
               >
                 <item.icon />
                 <span>{item.label}</span>
+                {item.badge && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

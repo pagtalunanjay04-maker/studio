@@ -12,6 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import type { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Eye } from 'lucide-react';
 
 type OrdersTableProps = {
   orders: Order[];
@@ -29,6 +31,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
             <TableHead>Date</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="text-right">Total</TableHead>
+            <TableHead className="w-[100px] text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -36,8 +39,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
             orders.map(order => (
               <TableRow
                 key={order.id}
-                onClick={() => onViewOrder(order)}
-                className={cn('cursor-pointer', order.status === 'new' && 'bg-accent/50 hover:bg-accent/80')}
+                className={cn(order.status === 'new' && 'bg-accent/50 hover:bg-accent/60')}
               >
                 <TableCell className="font-mono text-sm">#{order.id.split('_')[1]}</TableCell>
                 <TableCell>
@@ -49,11 +51,17 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                   <Badge variant={order.status === 'new' ? 'destructive' : 'secondary'}>{order.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right font-medium">{formatCurrency(order.total)}</TableCell>
+                <TableCell className="text-right">
+                  <Button variant="ghost" size="icon" onClick={() => onViewOrder(order)}>
+                    <Eye className="h-4 w-4" />
+                    <span className="sr-only">View Order</span>
+                  </Button>
+                </TableCell>
               </TableRow>
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={5} className="h-24 text-center">
+              <TableCell colSpan={6} className="h-24 text-center">
                 No orders found.
               </TableCell>
             </TableRow>
