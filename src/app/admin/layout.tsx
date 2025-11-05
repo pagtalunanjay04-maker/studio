@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, use } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { AppContext, useAppContext } from '@/contexts/AppContext';
+import { useAppContext } from '@/contexts/AppContext';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,18 +23,21 @@ import {
 
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
-  const context = use(AppContext);
+  const { isAdmin } = useAppContext();
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    // This check runs on the client after hydration
-    if (context && context.isAdmin === false) {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient && isAdmin === false) {
       router.push('/admin/login');
     }
-  }, [context, router]);
+  }, [isAdmin, router, isClient]);
 
-  // While waiting for client-side check, show a loader or nothing
-  if (!context || context.isAdmin === false) {
+  if (!isClient || isAdmin === false) {
     return (
         <div className="flex h-screen w-screen items-center justify-center bg-background">
             <div className="w-full max-w-md space-y-4 p-4">
