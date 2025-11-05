@@ -20,15 +20,24 @@ const chartConfig = {
 
 export function SalesChart({ orders }: SalesChartProps) {
   const monthlySales = orders.reduce((acc, order) => {
-    const month = new Date(order.date).toLocaleString('default', { month: 'short' });
-    acc[month] = (acc[month] || 0) + order.total;
+    const orderDate = new Date(order.date);
+    const monthYear = orderDate.toLocaleString('default', { month: 'short', year: '2-digit' }).replace(' ', ' \'');
+    acc[monthYear] = (acc[monthYear] || 0) + order.total;
     return acc;
   }, {} as { [key: string]: number });
 
-  const chartData = Object.keys(monthlySales).map(month => ({
+  const allMonths = Array.from(new Set(orders.map(order => new Date(order.date).toLocaleString('default', { month: 'short', year: '2-digit' }).replace(' ', ' \'')))).sort((a,b) => {
+      const [aMonth, aYear] = a.split(" '");
+      const [bMonth, bYear] = b.split(" '");
+      const aDate = new Date(`${aMonth} 1, 20${aYear}`);
+      const bDate = new Date(`${bMonth} 1, 20${bYear}`);
+      return aDate.getTime() - bDate.getTime();
+  });
+
+  const chartData = allMonths.map(month => ({
     name: month,
-    sales: monthlySales[month],
-  })).reverse();
+    sales: monthlySales[month] || 0,
+  }));
 
   return (
     <Card className="col-span-1 lg:col-span-2">
