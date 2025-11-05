@@ -95,7 +95,7 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
                                stockStatus === 'Low Stock' && "text-orange-600"
                            )}>{product.stock} in stock</span>
                            {stockStatus !== 'In Stock' && (
-                            <Badge variant={stockStatus === 'Out of Stock' ? 'destructive' : 'secondary'} className={cn(stockStatus === 'Low Stock' && 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200')}>
+                            <Badge variant={stockStatus === 'Out of Stock' ? 'destructive' : 'secondary'} className={cn(stockStatus === 'Low Stock' && 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200 dark:bg-yellow-950 dark:border-yellow-900 dark:text-yellow-200 dark:hover:bg-yellow-900')}>
                                 {stockStatus}
                             </Badge>
                            )}
@@ -131,7 +131,7 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(product.id, product.name)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                            <AlertDialogAction onClick={() => handleDelete(product.id, product.name)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
