@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAppContext } from '@/contexts/AppContext';
 import { Eye, EyeOff, HardHat } from 'lucide-react';
 import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const loginSchema = z.object({
   username: z.string().min(1, 'Username is required'),
@@ -56,6 +57,13 @@ export default function AdminLoginPage() {
           <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
+          <Alert className="mb-4">
+            <AlertTitle>Demo Credentials</AlertTitle>
+            <AlertDescription>
+              <p>Username: admin</p>
+              <p>Password: password</p>
+            </AlertDescription>
+          </Alert>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
