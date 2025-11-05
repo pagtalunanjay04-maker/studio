@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Logo } from '@/components/shared/Logo';
 import { useAppContext } from '@/contexts/AppContext';
+import { useEffect, useState } from 'react';
 
 type ShopHeaderProps = {
   onCartOpen: () => void;
@@ -14,6 +15,12 @@ type ShopHeaderProps = {
 export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   const { shopInfo, cart } = useAppContext();
   const cartItemCount = cart.length;
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
@@ -32,9 +39,13 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
 
         <div className="hidden flex-col items-center text-center md:flex">
           <h1 className="font-headline text-2xl font-bold text-primary">{shopInfo.name}</h1>
-          <p className="text-sm text-muted-foreground">
-            {shopInfo.owner} | {shopInfo.location} | {shopInfo.contact}
-          </p>
+          {isClient ? (
+            <p className="text-sm text-muted-foreground">
+              {shopInfo.owner} | {shopInfo.location} | {shopInfo.contact}
+            </p>
+          ) : (
+            <div className="h-5 w-64 animate-pulse rounded-md bg-muted" />
+          )}
         </div>
 
         <div className="flex items-center gap-2">
