@@ -13,7 +13,7 @@ type ShopHeaderProps = {
 
 export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   const { shopInfo, cart } = useAppContext();
-  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartItemCount = cart.length;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">

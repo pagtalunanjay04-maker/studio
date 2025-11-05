@@ -44,17 +44,21 @@ const appReducer = (state: AppState, action: Action): AppState => {
     case 'ADD_TO_CART': {
       const { productId, quantity } = action.payload;
       const existingItem = state.cart.find(item => item.productId === productId);
+      const product = state.products.find(p => p.id === productId);
+      const stock = product?.stock || 0;
+
       if (existingItem) {
+        const newQuantity = existingItem.quantity + quantity;
         return {
           ...state,
           cart: state.cart.map(item =>
             item.productId === productId
-              ? { ...item, quantity: item.quantity + quantity }
+              ? { ...item, quantity: Math.min(newQuantity, stock) }
               : item
           ),
         };
       }
-      return { ...state, cart: [...state.cart, { productId, quantity }] };
+      return { ...state, cart: [...state.cart, { productId, quantity: Math.min(quantity, stock) }] };
     }
 
     case 'UPDATE_CART_QUANTITY': {
