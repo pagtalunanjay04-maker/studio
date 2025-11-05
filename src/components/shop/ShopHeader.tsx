@@ -51,7 +51,7 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={onCartOpen} className="relative">
             <ShoppingCart />
-            {cartItemCount > 0 && (
+            {isClient && cartItemCount > 0 && (
               <Badge
                 variant="destructive"
                 className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full p-0"
