@@ -9,7 +9,6 @@ import { MetricCard } from './MetricCard';
 import { RecentOrdersTable } from './RecentOrdersTable';
 import { StockAlerts } from './StockAlerts';
 import { EditableMonthlySales } from './EditableMonthlySales';
-import { MonthlySalesHistory } from './MonthlySalesHistory';
 import { SalesChart } from './SalesChart';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -70,7 +69,6 @@ export function DashboardClient() {
           <StockAlerts />
           <SalesChart orders={orders} />
           <RecentOrdersTable orders={orders} />
-          <MonthlySalesHistory salesHistory={monthlySalesHistory} />
         </div>
       </div>
     </div>
