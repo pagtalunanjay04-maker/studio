@@ -21,15 +21,15 @@ export function InventoryClient() {
   };
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="p-4 md:p-6 lg:p-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
         <h1 className="text-3xl font-bold font-headline">Inventory Management</h1>
-        <div className="flex gap-2">
-          <Button onClick={() => handleOpenForm(null, 'piece')}>
+        <div className="flex gap-2 self-end sm:self-auto">
+          <Button onClick={() => handleOpenForm(null, 'piece')} size="sm">
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Product
           </Button>
-          <Button onClick={() => handleOpenForm(null, 'kg')} variant="secondary">
+          <Button onClick={() => handleOpenForm(null, 'kg')} variant="secondary" size="sm">
             <PlusCircle className="mr-2 h-4 w-4" />
             Add By Weight
           </Button>

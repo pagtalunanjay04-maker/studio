@@ -14,19 +14,19 @@ type ShopHeaderProps = {
 
 export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   const { shopInfo, cart } = useAppContext();
-  const cartItemCount = cart.length;
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
-
+  
+  const cartItemCount = isClient ? cart.reduce((sum, item) => sum + 1, 0) : 0;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
       <div className="container mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild>
+          <Button variant="ghost" size="icon" asChild className="shrink-0">
             <Link href="/">
               <ArrowLeft />
               <span className="sr-only">Back to Home</span>
@@ -37,21 +37,23 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
           </div>
         </div>
 
-        <div className="hidden flex-col items-center text-center md:flex">
-          <h1 className="font-headline text-2xl font-bold text-primary">{shopInfo.name}</h1>
-          {isClient ? (
-            <p className="text-sm text-muted-foreground">
-              {shopInfo.owner} | {shopInfo.location} | {shopInfo.contact}
-            </p>
-          ) : (
-            <div className="h-5 w-64 animate-pulse rounded-md bg-muted" />
-          )}
+        <div className="flex-1 min-w-0 hidden md:flex md:justify-center">
+          <div className="flex-col items-center text-center">
+            <h1 className="font-headline text-2xl font-bold text-primary truncate">{shopInfo.name}</h1>
+            {isClient ? (
+              <p className="text-sm text-muted-foreground truncate">
+                {shopInfo.owner} | {shopInfo.location} | {shopInfo.contact}
+              </p>
+            ) : (
+              <div className="h-5 w-64 animate-pulse rounded-md bg-muted" />
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={onCartOpen} className="relative">
-            <ShoppingCart />
-            <span className="ml-2">Your Cart</span>
+            <ShoppingCart className="h-4 w-4" />
+            <span className="ml-2 hidden sm:inline">Your Cart</span>
             {isClient && cartItemCount > 0 && (
               <Badge
                 variant="destructive"

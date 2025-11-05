@@ -59,8 +59,8 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
           <TableRow>
             <TableHead>Order ID</TableHead>
             <TableHead>Customer</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead className="hidden md:table-cell">Date</TableHead>
+            <TableHead className="hidden sm:table-cell">Status</TableHead>
             <TableHead className="text-right">Total</TableHead>
             <TableHead className="w-[100px] text-right">Actions</TableHead>
           </TableRow>
@@ -75,10 +75,10 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                 <TableCell className="font-mono text-sm">#{order.id.split('_')[1]}</TableCell>
                 <TableCell>
                   <div className="font-medium">{order.customerName}</div>
-                  <div className="text-sm text-muted-foreground">{order.customerContact}</div>
+                  <div className="text-sm text-muted-foreground hidden sm:inline">{order.customerContact}</div>
                 </TableCell>
-                <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
-                <TableCell>
+                <TableCell className="hidden md:table-cell">{new Date(order.date).toLocaleDateString()}</TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <Badge variant={order.status === 'new' ? 'destructive' : 'secondary'}>{order.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right font-medium">{formatCurrency(order.total)}</TableCell>

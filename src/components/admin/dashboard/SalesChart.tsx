@@ -40,7 +40,7 @@ export function SalesChart({ orders }: SalesChartProps) {
   }));
 
   return (
-    <Card className="col-span-1 lg:col-span-2">
+    <Card>
       <CardHeader>
         <CardTitle>Monthly Sales</CardTitle>
         <CardDescription>A summary of your sales over the last few months.</CardDescription>
