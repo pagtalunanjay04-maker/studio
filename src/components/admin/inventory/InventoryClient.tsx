@@ -10,10 +10,15 @@ import { Product, Unit } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function InventoryClient() {
-  const { products, isDataLoading } = useAppContext();
+  const { products } = useAppContext();
   const [isFormOpen, setFormOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [defaultUnit, setDefaultUnit] = useState<Unit>('piece');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleOpenForm = (product: Product | null = null, unit: Unit = 'piece') => {
     setSelectedProduct(product);
@@ -21,7 +26,7 @@ export function InventoryClient() {
     setFormOpen(true);
   };
 
-  if (isDataLoading) {
+  if (!isClient) {
     return (
         <div className="p-4 md:p-6 lg:p-8 space-y-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">

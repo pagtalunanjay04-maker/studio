@@ -60,6 +60,11 @@ export default function AdminLayout({
   const pathname = usePathname();
   const { dispatch } = useAppContext();
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleLogout = () => {
       dispatch({ type: 'ADMIN_LOGOUT' });
@@ -68,6 +73,17 @@ export default function AdminLayout({
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
+  }
+
+  if (!isClient) {
+    return (
+        <div className="flex h-screen w-screen items-center justify-center bg-background">
+            <div className="w-full max-w-md space-y-4 p-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
+    );
   }
 
   return (

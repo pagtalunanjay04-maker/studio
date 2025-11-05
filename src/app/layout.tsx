@@ -3,7 +3,6 @@ import './globals.css';
 import { AppProvider } from '@/contexts/AppContext';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/shared/ThemeProvider';
-import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Hardware Hub',
@@ -31,12 +30,10 @@ export default function RootLayout({
             defaultTheme="system"
             enableSystem
           >
-          <FirebaseClientProvider>
-            <AppProvider>
-              {children}
-              <Toaster />
-            </AppProvider>
-          </FirebaseClientProvider>
+          <AppProvider>
+            {children}
+            <Toaster />
+          </AppProvider>
         </ThemeProvider>
       </body>
     </html>

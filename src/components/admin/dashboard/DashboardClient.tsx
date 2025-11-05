@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { useAppContext } from '@/contexts/AppContext';
 import { Package, ShoppingCart } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
@@ -13,12 +14,17 @@ import { SalesChart } from './SalesChart';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function DashboardClient() {
-  const { products, orders, monthlySalesHistory, isDataLoading } = useAppContext();
+  const { products, orders, monthlySalesHistory } = useAppContext();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const totalOrders = orders.length;
   const totalProducts = products.length;
 
-  if (isDataLoading) {
+  if (!isClient) {
     return (
         <div className="p-4 md:p-6 lg:p-8">
             <Skeleton className="h-10 w-64 mb-6" />

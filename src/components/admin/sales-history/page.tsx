@@ -32,22 +32,28 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SalesHistoryPage() {
-  const { monthlySalesHistory, dispatch, isDataLoading } = useAppContext();
+  const { monthlySalesHistory, dispatch } = useAppContext();
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleDelete = (saleId: string, monthYear: string) => {
-    dispatch({ type: 'DELETE_MONTHLY_SALE', payload: { saleId } as any });
+    dispatch({ type: 'DELETE_MONTHLY_SALE', payload: saleId });
     toast({
       title: 'Sales Record Deleted',
       description: `The record for ${monthYear} has been removed.`,
       variant: 'destructive',
     });
   };
-  
-  if (isDataLoading) {
+
+  if (!isClient) {
     return (
         <div className="p-4 md:p-8 space-y-4">
             <Skeleton className="h-10 w-96" />

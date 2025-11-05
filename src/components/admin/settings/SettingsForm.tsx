@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const settingsSchema = z.object({
@@ -20,27 +20,32 @@ const settingsSchema = z.object({
 });
 
 export function SettingsForm() {
-  const { shopInfo, dispatch, isDataLoading } = useAppContext();
+  const { shopInfo, dispatch } = useAppContext();
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
 
   const form = useForm<z.infer<typeof settingsSchema>>({
     resolver: zodResolver(settingsSchema),
     defaultValues: shopInfo,
   });
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   useEffect(() => {
     form.reset(shopInfo);
   }, [shopInfo, form]);
 
   function onSubmit(values: z.infer<typeof settingsSchema>) {
-    dispatch({ type: 'UPDATE_SHOP_INFO', payload: { shopInfo: values } as any });
+    dispatch({ type: 'UPDATE_SHOP_INFO', payload: values });
     toast({
       title: 'Settings Updated',
       description: 'Your public shop information has been saved.',
     });
   }
-  
-  if (isDataLoading) {
+
+  if (!isClient) {
     return (
       <Card className="w-full max-w-2xl">
         <CardHeader>
