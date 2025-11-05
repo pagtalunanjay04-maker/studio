@@ -8,10 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DollarSign, History } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+
 
 export function EditableMonthlySales() {
   const { orders, dispatch } = useAppContext();
   const { toast } = useToast();
+  const [isEditing, setIsEditing] = useState(false);
 
   const now = new Date();
   const currentMonth = now.getMonth();
@@ -40,7 +43,14 @@ export function EditableMonthlySales() {
         title: "Sales Posted",
         description: `${formatCurrency(salesValue)} for ${monthYearLabel} has been added to history.`,
     });
+    setIsEditing(false);
   };
+  
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value);
+    setSalesValue(isNaN(value) ? 0 : value);
+    setIsEditing(false);
+  }
 
   return (
     <Card>
@@ -49,14 +59,24 @@ export function EditableMonthlySales() {
         <DollarSign className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <div className="relative">
-             <Input 
-                type="number"
-                value={salesValue}
-                onChange={(e) => setSalesValue(parseFloat(e.target.value) || 0)}
-                className="text-2xl font-bold h-auto p-0 border-0 focus-visible:ring-0"
-             />
+        <div 
+          className={cn("text-2xl font-bold", isEditing && "hidden")}
+          onClick={() => setIsEditing(true)}
+          role="button"
+          tabIndex={0}
+          onFocus={() => setIsEditing(true)}
+          >
+          {formatCurrency(salesValue)}
         </div>
+        <Input 
+            type="number"
+            value={salesValue}
+            onChange={(e) => setSalesValue(parseFloat(e.target.value) || 0)}
+            onBlur={handleBlur}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            className={cn("text-2xl font-bold h-auto p-0 border-0 focus-visible:ring-0", !isEditing && "hidden")}
+            autoFocus
+            />
         <p className="text-xs text-muted-foreground">
           Sales for {monthYearLabel}
         </p>
