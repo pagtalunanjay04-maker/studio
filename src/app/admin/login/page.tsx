@@ -57,13 +57,6 @@ export default function AdminLoginPage() {
           <CardDescription>Enter your credentials to access the dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Alert className="mb-4">
-            <AlertTitle>Demo Credentials</AlertTitle>
-            <AlertDescription>
-              <p>Username: GlidingStore@gmail.com</p>
-              <p>Password: AdminGS2025@gmail.com</p>
-            </AlertDescription>
-          </Alert>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
