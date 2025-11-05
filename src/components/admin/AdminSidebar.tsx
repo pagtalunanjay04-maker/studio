@@ -60,7 +60,7 @@ export function AdminSidebar() {
       <SidebarHeader>
         <div className="flex items-center justify-between">
           <Logo />
-          <SidebarTrigger className="hidden md:flex" />
+          <SidebarTrigger className="hidden sm:flex" />
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">

@@ -6,7 +6,6 @@ import { AppContext } from '@/contexts/AppContext';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
 import { PanelLeft } from 'lucide-react';
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
