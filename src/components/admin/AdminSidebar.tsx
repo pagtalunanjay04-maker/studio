@@ -17,8 +17,6 @@ import {
   Boxes,
   ClipboardList,
   Settings,
-  LogOut,
-  UserCircle,
   History,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
@@ -26,12 +24,7 @@ import { useAppContext } from '@/contexts/AppContext';
 export function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { dispatch, shopInfo, orders, products } = useAppContext();
-
-  const handleLogout = () => {
-    dispatch({ type: 'ADMIN_LOGOUT' });
-    router.push('/admin/login');
-  };
+  const { orders, products } = useAppContext();
 
   const newOrderCount = orders.filter(order => order.status === 'new').length;
   
@@ -79,22 +72,7 @@ export function AdminSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border">
-          <SidebarMenu>
-             <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Admin User">
-                    <UserCircle />
-                    <span>{shopInfo.owner}</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout} tooltip="Logout">
-                    <LogOut />
-                    <span>Logout</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-      </SidebarFooter>
+      <SidebarFooter className="border-t border-sidebar-border" />
     </Sidebar>
   );
 }
