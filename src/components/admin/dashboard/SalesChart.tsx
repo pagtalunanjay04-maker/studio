@@ -1,17 +1,17 @@
 'use client';
 
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
-import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 
 type SalesChartProps = {
   orders: Order[];
 };
 
 const chartConfig = {
-  total: {
+  sales: {
     label: "Sales",
     color: "hsl(var(--primary))",
   },
@@ -27,39 +27,47 @@ export function SalesChart({ orders }: SalesChartProps) {
 
   const chartData = Object.keys(monthlySales).map(month => ({
     name: month,
-    total: monthlySales[month],
+    sales: monthlySales[month],
   })).reverse();
 
   return (
     <Card className="col-span-1 lg:col-span-2">
       <CardHeader>
         <CardTitle>Monthly Sales</CardTitle>
-        <CardDescription>A summary of your sales for the last months.</CardDescription>
+        <CardDescription>A summary of your sales over the last few months.</CardDescription>
       </CardHeader>
       <CardContent className="pl-2">
         <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
           <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={chartData}>
+            <AreaChart data={chartData}>
+                <defs>
+                    <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--color-sales)" stopOpacity={0.8}/>
+                        <stop offset="95%" stopColor="var(--color-sales)" stopOpacity={0.1}/>
+                    </linearGradient>
+                </defs>
+              <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="name"
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
+                padding={{ left: 20, right: 20 }}
               />
               <YAxis
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) => `${formatCurrency(value as number)}`}
               />
-              <Tooltip
-                cursor={{ fill: 'hsl(var(--accent))', opacity: 0.2 }}
-                content={<ChartTooltipContent formatter={(value) => formatCurrency(value as number)} hideLabel />}
+              <ChartTooltip
+                cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1.5, strokeDasharray: '3 3' }}
+                content={<ChartTooltipContent formatter={(value, name) => [formatCurrency(value as number), 'Sales']}/>}
               />
-              <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} />
-            </BarChart>
+              <Area type="monotone" dataKey="sales" stroke="hsl(var(--primary))" strokeWidth={2} fillOpacity={1} fill="url(#colorSales)" />
+            </AreaChart>
           </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
