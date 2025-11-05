@@ -41,3 +41,10 @@ export type ShopInfo = {
   location: string;
   contact: string;
 };
+
+export type MonthlySale = {
+  id: string;
+  monthYear: string;
+  sales: number;
+  postedAt: string;
+};

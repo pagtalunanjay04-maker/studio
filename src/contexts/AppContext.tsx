@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useReducer, ReactNode, Dispatch, use, useEffect } from 'react';
-import type { Product, CartItem, Order, ShopInfo } from '@/lib/types';
+import type { Product, CartItem, Order, ShopInfo, MonthlySale } from '@/lib/types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { DEFAULT_PRODUCTS, DEFAULT_SHOP_INFO } from '@/lib/data';
 
@@ -10,6 +10,7 @@ type AppState = {
   cart: CartItem[];
   orders: Order[];
   shopInfo: ShopInfo;
+  monthlySalesHistory: MonthlySale[];
   isAdmin: boolean;
 };
 
@@ -25,7 +26,8 @@ type Action =
   | { type: 'UPDATE_SHOP_INFO'; payload: ShopInfo }
   | { type: 'ADMIN_LOGIN' }
   | { type: 'ADMIN_LOGOUT' }
-  | { type: 'MARK_ORDER_SEEN'; payload: string };
+  | { type: 'MARK_ORDER_SEEN'; payload: string }
+  | { type: 'POST_MONTHLY_SALES'; payload: { sales: number; monthYear: string }};
 
 
 const initialState: AppState = {
@@ -33,6 +35,7 @@ const initialState: AppState = {
   cart: [],
   orders: [],
   shopInfo: DEFAULT_SHOP_INFO,
+  monthlySalesHistory: [],
   isAdmin: false,
 };
 
@@ -134,6 +137,20 @@ const appReducer = (state: AppState, action: Action): AppState => {
     case 'ADMIN_LOGOUT':
       return { ...state, isAdmin: false };
 
+    case 'POST_MONTHLY_SALES': {
+      const { sales, monthYear } = action.payload;
+      const newHistoryEntry: MonthlySale = {
+        id: `ms_${Date.now()}`,
+        monthYear,
+        sales,
+        postedAt: new Date().toISOString(),
+      };
+      return {
+        ...state,
+        monthlySalesHistory: [newHistoryEntry, ...state.monthlySalesHistory],
+      };
+    }
+
     default:
       return state;
   }
@@ -150,6 +167,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useLocalStorage<CartItem[]>('cart', []);
   const [orders, setOrders] = useLocalStorage<Order[]>('orders', []);
   const [shopInfo, setShopInfo] = useLocalStorage<ShopInfo>('shopInfo', DEFAULT_SHOP_INFO);
+  const [monthlySalesHistory, setMonthlySalesHistory] = useLocalStorage<MonthlySale[]>('monthlySalesHistory', []);
   const [isAdmin, setIsAdmin] = useLocalStorage<boolean>('isAdmin', false);
 
   const [state, dispatch] = useReducer(appReducer, {
@@ -157,6 +175,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cart,
     orders,
     shopInfo,
+    monthlySalesHistory,
     isAdmin
   });
 
@@ -165,8 +184,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCart(state.cart);
     setOrders(state.orders);
     setShopInfo(state.shopInfo);
+    setMonthlySalesHistory(state.monthlySalesHistory);
     setIsAdmin(state.isAdmin);
-  }, [state, setProducts, setCart, setOrders, setShopInfo, setIsAdmin]);
+  }, [state, setProducts, setCart, setOrders, setShopInfo, setMonthlySalesHistory, setIsAdmin]);
 
   // This effect synchronizes the reducer state with local storage values on initial load.
   useEffect(() => {
