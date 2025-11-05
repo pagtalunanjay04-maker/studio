@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const loginSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
+  username: z.string().email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
 
   function onSubmit(values: z.infer<typeof loginSchema>) {
     // Hardcoded credentials for demonstration
-    if (values.username === 'admin' && values.password === 'password') {
+    if (values.username === 'GlidingStore@gmail.com' && values.password === 'AdminGS2025@gmail.com') {
       dispatch({ type: 'ADMIN_LOGIN' });
       toast({ title: 'Login Successful', description: 'Redirecting to dashboard...' });
       router.push('/admin/dashboard');
@@ -60,8 +60,8 @@ export default function AdminLoginPage() {
           <Alert className="mb-4">
             <AlertTitle>Demo Credentials</AlertTitle>
             <AlertDescription>
-              <p>Username: admin</p>
-              <p>Password: password</p>
+              <p>Username: GlidingStore@gmail.com</p>
+              <p>Password: AdminGS2025@gmail.com</p>
             </AlertDescription>
           </Alert>
           <Form {...form}>
@@ -73,7 +73,7 @@ export default function AdminLoginPage() {
                   <FormItem>
                     <FormLabel>Username</FormLabel>
                     <FormControl>
-                      <Input placeholder="admin" {...field} />
+                      <Input placeholder="GlidingStore@gmail.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -89,7 +89,7 @@ export default function AdminLoginPage() {
                       <div className="relative">
                         <Input
                           type={showPassword ? 'text' : 'password'}
-                          placeholder="password"
+                          placeholder="AdminGS2025@gmail.com"
                           {...field}
                         />
                         <Button
