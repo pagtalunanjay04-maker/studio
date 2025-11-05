@@ -7,11 +7,14 @@ import { OrderDetails } from './OrderDetails';
 import { Order } from '@/lib/types';
 
 export function OrdersClient() {
-  const { orders } = useAppContext();
+  const { orders, dispatch } = useAppContext();
   const [isDetailsOpen, setDetailsOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const handleViewOrder = (order: Order) => {
+    if (order.status === 'new') {
+      dispatch({ type: 'MARK_ORDER_SEEN', payload: order.id });
+    }
     setSelectedOrder(order);
     setDetailsOpen(true);
   };

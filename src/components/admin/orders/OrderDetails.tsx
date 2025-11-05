@@ -25,7 +25,7 @@ type OrderDetailsProps = {
 };
 
 export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps) {
-  const { shopInfo, dispatch } = useAppContext();
+  const { shopInfo } = useAppContext();
   const receiptRef = useRef(null);
 
   const handlePrint = useReactToPrint({
@@ -34,10 +34,6 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
   });
   
   if (!order) return null;
-  
-  if(order.status === 'new' && isOpen) {
-    dispatch({ type: 'MARK_ORDER_SEEN', payload: order.id });
-  }
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
