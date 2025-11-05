@@ -19,6 +19,7 @@ import {
   Settings,
   LogOut,
   UserCircle,
+  History,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 
@@ -51,6 +52,7 @@ export function AdminSidebar() {
       )
     },
     { href: '/admin/orders', label: 'Orders', icon: ClipboardList, badge: newOrderCount > 0 ? newOrderCount : undefined },
+    { href: '/admin/sales-history', label: 'Sales History', icon: History },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 

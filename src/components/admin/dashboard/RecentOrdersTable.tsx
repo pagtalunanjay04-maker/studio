@@ -8,10 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 type RecentOrdersTableProps = {
   orders: Order[];
@@ -67,6 +70,15 @@ export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
           </TableBody>
         </Table>
       </CardContent>
+       {orders.length > 5 && (
+        <CardFooter className="justify-end">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/admin/orders">
+              See All Orders <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }
