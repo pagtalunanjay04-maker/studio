@@ -1,0 +1,192 @@
+'use client';
+
+import { createContext, useReducer, ReactNode, Dispatch, use, useEffect } from 'react';
+import type { Product, CartItem, Order, ShopInfo } from '@/lib/types';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { DEFAULT_PRODUCTS, DEFAULT_SHOP_INFO } from '@/lib/data';
+
+type AppState = {
+  products: Product[];
+  cart: CartItem[];
+  orders: Order[];
+  shopInfo: ShopInfo;
+  isAdmin: boolean;
+};
+
+type Action =
+  | { type: 'ADD_TO_CART'; payload: { productId: string; quantity: number } }
+  | { type: 'UPDATE_CART_QUANTITY'; payload: { productId:string; quantity: number } }
+  | { type: 'REMOVE_FROM_CART'; payload: string }
+  | { type: 'CLEAR_CART' }
+  | { type: 'PLACE_ORDER'; payload: Omit<Order, 'id' | 'date' | 'status'> }
+  | { type: 'ADD_PRODUCT'; payload: Product }
+  | { type: 'UPDATE_PRODUCT'; payload: Product }
+  | { type: 'DELETE_PRODUCT'; payload: string }
+  | { type: 'UPDATE_SHOP_INFO'; payload: ShopInfo }
+  | { type: 'ADMIN_LOGIN' }
+  | { type: 'ADMIN_LOGOUT' }
+  | { type: 'MARK_ORDER_SEEN'; payload: string };
+
+
+const initialState: AppState = {
+  products: DEFAULT_PRODUCTS,
+  cart: [],
+  orders: [],
+  shopInfo: DEFAULT_SHOP_INFO,
+  isAdmin: false,
+};
+
+const appReducer = (state: AppState, action: Action): AppState => {
+  switch (action.type) {
+    case 'ADD_TO_CART': {
+      const { productId, quantity } = action.payload;
+      const existingItem = state.cart.find(item => item.productId === productId);
+      if (existingItem) {
+        return {
+          ...state,
+          cart: state.cart.map(item =>
+            item.productId === productId
+              ? { ...item, quantity: item.quantity + quantity }
+              : item
+          ),
+        };
+      }
+      return { ...state, cart: [...state.cart, { productId, quantity }] };
+    }
+
+    case 'UPDATE_CART_QUANTITY': {
+        const { productId, quantity } = action.payload;
+        if (quantity <= 0) {
+            return {
+                ...state,
+                cart: state.cart.filter(item => item.productId !== productId),
+            };
+        }
+        return {
+            ...state,
+            cart: state.cart.map(item =>
+                item.productId === productId ? { ...item, quantity } : item
+            ),
+        };
+    }
+
+    case 'REMOVE_FROM_CART':
+      return {
+        ...state,
+        cart: state.cart.filter(item => item.productId !== action.payload),
+      };
+
+    case 'CLEAR_CART':
+      return { ...state, cart: [] };
+
+    case 'PLACE_ORDER': {
+      const newOrder: Order = {
+        ...action.payload,
+        id: `order_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        date: new Date().toISOString(),
+        status: 'new'
+      };
+      const newProducts = state.products.map(p => {
+        const orderedItem = newOrder.items.find(item => item.productId === p.id);
+        if (orderedItem) {
+          return { ...p, stock: p.stock - orderedItem.quantity };
+        }
+        return p;
+      });
+
+      return {
+        ...state,
+        orders: [newOrder, ...state.orders],
+        products: newProducts,
+        cart: [],
+      };
+    }
+    
+    case 'MARK_ORDER_SEEN':
+      return {
+        ...state,
+        orders: state.orders.map(order => order.id === action.payload ? {...order, status: 'seen'} : order)
+      };
+
+    case 'ADD_PRODUCT':
+      return { ...state, products: [...state.products, action.payload] };
+
+    case 'UPDATE_PRODUCT':
+      return {
+        ...state,
+        products: state.products.map(p =>
+          p.id === action.payload.id ? action.payload : p
+        ),
+      };
+
+    case 'DELETE_PRODUCT':
+      return {
+        ...state,
+        products: state.products.filter(p => p.id !== action.payload),
+      };
+
+    case 'UPDATE_SHOP_INFO':
+      return { ...state, shopInfo: action.payload };
+
+    case 'ADMIN_LOGIN':
+      return { ...state, isAdmin: true };
+
+    case 'ADMIN_LOGOUT':
+      return { ...state, isAdmin: false };
+
+    default:
+      return state;
+  }
+};
+
+type AppContextType = AppState & {
+    dispatch: Dispatch<Action>;
+};
+
+export const AppContext = createContext<AppContextType | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [products, setProducts] = useLocalStorage<Product[]>('products', DEFAULT_PRODUCTS);
+  const [cart, setCart] = useLocalStorage<CartItem[]>('cart', []);
+  const [orders, setOrders] = useLocalStorage<Order[]>('orders', []);
+  const [shopInfo, setShopInfo] = useLocalStorage<ShopInfo>('shopInfo', DEFAULT_SHOP_INFO);
+  const [isAdmin, setIsAdmin] = useLocalStorage<boolean>('isAdmin', false);
+
+  const [state, dispatch] = useReducer(appReducer, {
+    products,
+    cart,
+    orders,
+    shopInfo,
+    isAdmin
+  });
+
+  useEffect(() => {
+    setProducts(state.products);
+    setCart(state.cart);
+    setOrders(state.orders);
+    setShopInfo(state.shopInfo);
+    setIsAdmin(state.isAdmin);
+  }, [state, setProducts, setCart, setOrders, setShopInfo, setIsAdmin]);
+
+  // This effect synchronizes the reducer state with local storage values on initial load.
+  useEffect(() => {
+    dispatch({ type: 'UPDATE_SHOP_INFO', payload: shopInfo });
+    // This is simplified. In a real app, you would dispatch actions to update each part of the state
+    // if you want to ensure consistency. For now, we assume useLocalStorage is the source of truth on init.
+  }, []);
+
+
+  return (
+    <AppContext.Provider value={{ ...state, dispatch }}>
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export const useAppContext = () => {
+    const context = use(AppContext);
+    if (!context) {
+        throw new Error('useAppContext must be used within an AppProvider');
+    }
+    return context;
+}

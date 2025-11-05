@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hammer",
+      "description": "A sturdy claw hammer.",
+      "imageUrl": "https://images.unsplash.com/photo-1671554437037-c5622c1a6496?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjbGF3JTIwaGFtbWVyfGVufDB8fHx8MTc2MjMxOTg5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "claw hammer"
+    },
+    {
+      "id": "screwdriver-set",
+      "description": "A set of phillips and flat-head screwdrivers.",
+      "imageUrl": "https://images.unsplash.com/photo-1585569695919-db237e7cc455?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzY3Jld2RyaXZlciUyMHNldHxlbnwwfHx8fDE3NjIzMDU5MjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "screwdriver set"
+    },
+    {
+      "id": "wrench-set",
+      "description": "A set of combination wrenches.",
+      "imageUrl": "https://images.unsplash.com/photo-1741827866663-6ad8ec20480c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3cmVuY2glMjBzZXR8ZW58MHx8fHwxNzYyMjY0Nzc4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wrench set"
+    },
+    {
+      "id": "paint-can",
+      "description": "A can of white interior paint.",
+      "imageUrl": "https://images.unsplash.com/photo-1709487491343-9ff157175b5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwYWludCUyMGNhbnxlbnwwfHx8fDE3NjIzNTE2OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "paint can"
+    },
+    {
+      "id": "nails",
+      "description": "A box of 1-inch common nails.",
+      "imageUrl": "https://images.unsplash.com/photo-1649624428728-f8e420a14f18?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxib3glMjBuYWlsc3xlbnwwfHx8fDE3NjIyNjQ3Nzh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "box nails"
+    },
+    {
+      "id": "screws",
+      "description": "A box of 1.5-inch drywall screws.",
+      "imageUrl": "https://images.unsplash.com/photo-1733936616534-cb81dfb6c52a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxib3glMjBzY3Jld3N8ZW58MHx8fHwxNzYyMzUxNjkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "box screws"
+    },
+    {
+      "id": "tape-measure",
+      "description": "A 25-foot retractable tape measure.",
+      "imageUrl": "https://images.unsplash.com/photo-1508188317434-1fd219bb636f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx0YXBlJTIwbWVhc3VyZXxlbnwwfHx8fDE3NjIzNDY0NDR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tape measure"
+    },
+    {
+      "id": "power-drill",
+      "description": "A cordless power drill with battery.",
+      "imageUrl": "https://images.unsplash.com/photo-1632095710940-ad578e8cbe6b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwb3dlciUyMGRyaWxsfGVufDB8fHx8MTc2MjMwNTkyMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "power drill"
+    },
+    {
+      "id": "sandpaper",
+      "description": "Assorted grit sandpaper pack.",
+      "imageUrl": "https://images.unsplash.com/photo-1624607702617-a65d6c56dd8c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2FuZHBhcGVyJTIwcGFja3xlbnwwfHx8fDE3NjIzNTE2OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sandpaper pack"
+    },
+    {
+      "id": "safety-goggles",
+      "description": "Clear protective safety goggles.",
+      "imageUrl": "https://images.unsplash.com/photo-1701522907629-f04a5ace7180?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzYWZldHklMjBnb2dnbGVzfGVufDB8fHx8MTc2MjM1MTY5MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "safety goggles"
+    }
+  ]
 }

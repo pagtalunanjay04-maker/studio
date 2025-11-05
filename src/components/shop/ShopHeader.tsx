@@ -1,0 +1,57 @@
+'use client';
+
+import { ArrowLeft, ShoppingCart } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Logo } from '@/components/shared/Logo';
+import { useAppContext } from '@/contexts/AppContext';
+
+type ShopHeaderProps = {
+  onCartOpen: () => void;
+};
+
+export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
+  const { shopInfo, cart } = useAppContext();
+  const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
+      <div className="container mx-auto flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/">
+              <ArrowLeft />
+              <span className="sr-only">Back to Home</span>
+            </Link>
+          </Button>
+          <div className="hidden md:block">
+            <Logo />
+          </div>
+        </div>
+
+        <div className="hidden flex-col items-center text-center md:flex">
+          <h1 className="font-headline text-2xl font-bold text-primary">{shopInfo.name}</h1>
+          <p className="text-sm text-muted-foreground">
+            {shopInfo.owner} | {shopInfo.location} | {shopInfo.contact}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" onClick={onCartOpen} className="relative">
+            <ShoppingCart />
+            {cartItemCount > 0 && (
+              <Badge
+                variant="destructive"
+                className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full p-0"
+              >
+                {cartItemCount}
+              </Badge>
+            )}
+            <span className="sr-only">Open Cart</span>
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

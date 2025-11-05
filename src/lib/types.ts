@@ -1,0 +1,41 @@
+export type Product = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  stock: number;
+  unit: 'piece' | 'kg';
+  imageUrl: string;
+  imageHint: string;
+};
+
+export type CartItem = {
+  productId: string;
+  quantity: number;
+};
+
+export type OrderItem = {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  unit: 'piece' | 'kg';
+};
+
+export type Order = {
+  id: string;
+  customerName: string;
+  customerContact: string;
+  customerLocation: string;
+  items: OrderItem[];
+  total: number;
+  date: string;
+  status: 'new' | 'seen';
+};
+
+export type ShopInfo = {
+  name: string;
+  owner: string;
+  location: string;
+  contact: string;
+};

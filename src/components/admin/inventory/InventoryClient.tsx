@@ -1,0 +1,40 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
+import { useAppContext } from '@/contexts/AppContext';
+import { InventoryTable } from './InventoryTable';
+import { ProductForm } from './ProductForm';
+import { Product } from '@/lib/types';
+
+export function InventoryClient() {
+  const { products } = useAppContext();
+  const [isFormOpen, setFormOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  const handleOpenForm = (product: Product | null = null) => {
+    setSelectedProduct(product);
+    setFormOpen(true);
+  };
+
+  return (
+    <div className="p-4 md:p-8">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold font-headline">Inventory Management</h1>
+        <Button onClick={() => handleOpenForm()}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Product
+        </Button>
+      </div>
+
+      <InventoryTable products={products} onEdit={handleOpenForm} />
+      
+      <ProductForm 
+        isOpen={isFormOpen}
+        onOpenChange={setFormOpen}
+        product={selectedProduct}
+      />
+    </div>
+  );
+}
