@@ -45,7 +45,7 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
     const { toast } = useToast();
 
     const handleDelete = (productId: string, productName: string) => {
-        dispatch({ type: 'DELETE_PRODUCT', payload: productId });
+        dispatch({ type: 'DELETE_PRODUCT', payload: { productId } as any });
         toast({
             title: "Product Deleted",
             description: `${productName} has been removed from inventory.`,

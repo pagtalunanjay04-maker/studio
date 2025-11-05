@@ -114,10 +114,10 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
     };
     
     if (product) {
-      dispatch({ type: 'UPDATE_PRODUCT', payload: newProductData });
+      dispatch({ type: 'UPDATE_PRODUCT', payload: { product: newProductData } as any });
       toast({ title: 'Product Updated', description: `${values.name} has been updated.` });
     } else {
-      dispatch({ type: 'ADD_PRODUCT', payload: newProductData });
+      dispatch({ type: 'ADD_PRODUCT', payload: { product: newProductData } as any });
       toast({ title: 'Product Added', description: `${values.name} has been added to inventory.` });
     }
     onOpenChange(false);

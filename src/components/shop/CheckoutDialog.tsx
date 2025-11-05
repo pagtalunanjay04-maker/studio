@@ -86,10 +86,12 @@ export function CheckoutDialog({ isOpen, onOpenChange, onCheckoutSuccess }: Chec
     dispatch({
       type: 'PLACE_ORDER',
       payload: {
-        ...values,
-        items: orderItems,
-        total: orderTotal,
-      },
+        order: {
+          ...values,
+          items: orderItems,
+          total: orderTotal,
+        }
+      } as any,
     });
     toast({
       title: 'Order Placed!',

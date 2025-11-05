@@ -31,13 +31,15 @@ export function EditableMonthlySales() {
   const [salesValue, setSalesValue] = useState(calculatedSales);
 
   useEffect(() => {
-    setSalesValue(calculatedSales);
-  }, [calculatedSales]);
+    if (!isEditing) {
+      setSalesValue(calculatedSales);
+    }
+  }, [calculatedSales, isEditing]);
 
   const handlePostToHistory = () => {
     dispatch({ 
         type: 'POST_MONTHLY_SALES', 
-        payload: { sales: salesValue, monthYear: monthYearLabel }
+        payload: { salesData: { sales: salesValue, monthYear: monthYearLabel } } as any
     });
     toast({
         title: "Sales Posted",

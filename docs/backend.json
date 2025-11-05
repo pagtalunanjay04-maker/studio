@@ -56,18 +56,25 @@
           "type": "string",
           "description": "Unique identifier for the order."
         },
-        "customerId": {
-          "type": "string",
-          "description": "Reference to Customer. (Relationship: Customer 1:N Order)"
+        "customerName": {
+            "type": "string"
+        },
+        "customerContact": {
+            "type": "string"
+        },
+        "customerLocation": {
+            "type": "string"
+        },
+        "items": {
+            "type": "array",
+            "items": {
+                "$ref": "#/entities/OrderItem"
+            }
         },
         "orderDate": {
           "type": "string",
           "description": "Date and time the order was placed.",
           "format": "date-time"
-        },
-        "deliveryAddress": {
-          "type": "string",
-          "description": "Delivery address for the order."
         },
         "totalAmount": {
           "type": "number",
@@ -75,14 +82,13 @@
         },
         "status": {
           "type": "string",
-          "description": "Status of the order (e.g., pending, processing, completed)."
+          "description": "Status of the order (e.g., new, seen)."
         }
       },
       "required": [
         "id",
-        "customerId",
+        "customerName",
         "orderDate",
-        "deliveryAddress",
         "totalAmount",
         "status"
       ]
@@ -93,17 +99,11 @@
       "type": "object",
       "description": "Represents an item within an order.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the order item."
-        },
-        "orderId": {
-          "type": "string",
-          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
-        },
         "productId": {
-          "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N OrderItem)"
+          "type": "string"
+        },
+        "name": {
+            "type": "string"
         },
         "quantity": {
           "type": "number",
@@ -112,255 +112,74 @@
         "price": {
           "type": "number",
           "description": "Price of the product at the time of the order."
+        },
+        "unit": {
+            "type": "string"
         }
       },
       "required": [
-        "id",
-        "orderId",
         "productId",
-        "quantity",
-        "price"
-      ]
-    },
-    "Customer": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Customer",
-      "type": "object",
-      "description": "Represents a customer.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the customer."
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the customer."
-        },
-        "contact": {
-          "type": "string",
-          "description": "Contact information of the customer."
-        },
-        "deliveryAddress": {
-          "type": "string",
-          "description": "Default delivery address for the customer."
-        }
-      },
-      "required": [
-        "id",
         "name",
-        "contact",
-        "deliveryAddress"
+        "quantity",
+        "price",
+        "unit"
       ]
     },
-    "Admin": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Admin",
-      "type": "object",
-      "description": "Represents an administrator of the system.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the admin user."
+    "ShopInfo": {
+        "title": "ShopInfo",
+        "type": "object",
+        "properties": {
+            "name": { "type": "string" },
+            "owner": { "type": "string" },
+            "location": { "type": "string" },
+            "contact": { "type": "string" }
         },
-        "username": {
-          "type": "string",
-          "description": "Username of the admin."
-        },
-        "shopName": {
-          "type": "string",
-          "description": "Name of the shop."
-        },
-        "shopOwner": {
-          "type": "string",
-          "description": "Name of the shop owner."
-        },
-        "shopLocation": {
-          "type": "string",
-          "description": "Location of the shop."
-        },
-        "shopContact": {
-          "type": "string",
-          "description": "Contact information for the shop."
-        }
-      },
-      "required": [
-        "id",
-        "username",
-        "shopName",
-        "shopOwner",
-        "shopLocation",
-        "shopContact"
-      ]
+        "required": ["name", "owner", "location", "contact"]
     },
-    "StockAlert": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "StockAlert",
-      "type": "object",
-      "description": "Represents a stock alert notification.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the stock alert."
+    "MonthlySale": {
+        "title": "MonthlySale",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string" },
+            "monthYear": { "type": "string" },
+            "sales": { "type": "number" },
+            "postedAt": { "type": "string", "format": "date-time" }
         },
-        "productId": {
-          "type": "string",
-          "description": "Reference to Product. (Relationship: Product 1:N StockAlert)"
-        },
-        "alertDate": {
-          "type": "string",
-          "description": "Date and time the alert was generated.",
-          "format": "date-time"
-        },
-        "message": {
-          "type": "string",
-          "description": "Message of the stock alert."
-        }
-      },
-      "required": [
-        "id",
-        "productId",
-        "alertDate",
-        "message"
-      ]
+        "required": ["id", "monthYear", "sales", "postedAt"]
     }
   },
   "auth": {
     "providers": [
-      "password",
       "anonymous"
     ]
   },
   "firestore": {
-    "structure": [
+    "collections": [
       {
-        "path": "/customers/{customerId}",
-        "definition": {
-          "entityName": "Customer",
-          "schema": {
-            "$ref": "#/backend/entities/Customer"
-          },
-          "description": "Stores customer profiles. Accessible only by the customer themselves.",
-          "params": [
-            {
-              "name": "customerId",
-              "description": "The unique identifier for the customer."
-            }
-          ]
-        }
+        "path": "/products",
+        "schema": "Product",
+        "description": "Stores all available products."
       },
       {
-        "path": "/customers/{customerId}/orders/{orderId}",
-        "definition": {
-          "entityName": "Order",
-          "schema": {
-            "$ref": "#/backend/entities/Order"
-          },
-          "description": "Stores orders placed by a specific customer. Includes the denormalized `customerId` for authorization independence. Only accessible by the customer themselves.",
-          "params": [
-            {
-              "name": "customerId",
-              "description": "The unique identifier for the customer."
-            },
-            {
-              "name": "orderId",
-              "description": "The unique identifier for the order."
-            }
-          ]
-        }
+        "path": "/orders",
+        "schema": "Order",
+        "description": "Stores all customer orders."
       },
       {
-        "path": "/customers/{customerId}/orders/{orderId}/order_items/{orderItemId}",
-        "definition": {
-          "entityName": "OrderItem",
-          "schema": {
-            "$ref": "#/backend/entities/OrderItem"
-          },
-          "description": "Stores order items for a specific order. Includes denormalized `customerId` and `orderId` for authorization independence. Only accessible by the customer who owns the order.",
-          "params": [
+        "path": "/shop",
+        "description": "Singleton document for shop info.",
+        "subcollections": [
             {
-              "name": "customerId",
-              "description": "The unique identifier for the customer."
-            },
-            {
-              "name": "orderId",
-              "description": "The unique identifier for the order."
-            },
-            {
-              "name": "orderItemId",
-              "description": "The unique identifier for the order item."
+                "path": "info",
+                "schema": "ShopInfo"
             }
-          ]
-        }
+        ]
       },
       {
-        "path": "/products/{productId}",
-        "definition": {
-          "entityName": "Product",
-          "schema": {
-            "$ref": "#/backend/entities/Product"
-          },
-          "description": "Stores product information. Publicly readable.",
-          "params": [
-            {
-              "name": "productId",
-              "description": "The unique identifier for the product."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/products/{productId}/stock_alerts/{stockAlertId}",
-        "definition": {
-          "entityName": "StockAlert",
-          "schema": {
-            "$ref": "#/backend/entities/StockAlert"
-          },
-          "description": "Stores stock alerts for a specific product.  Accessible by admins.",
-          "params": [
-            {
-              "name": "productId",
-              "description": "The unique identifier for the product."
-            },
-            {
-              "name": "stockAlertId",
-              "description": "The unique identifier for the stock alert."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/admins/{adminId}",
-        "definition": {
-          "entityName": "Admin",
-          "schema": {
-            "$ref": "#/backend/entities/Admin"
-          },
-          "description": "Stores admin user profiles. Accessible only by the admin themselves.",
-          "params": [
-            {
-              "name": "adminId",
-              "description": "The unique identifier for the admin."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "Admin",
-          "schema": {
-            "$ref": "#/backend/entities/Admin"
-          },
-          "description": "Document existence grants admin role. Accessible only by admins.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the admin."
-            }
-          ]
-        }
+        "path": "/salesHistory",
+        "schema": "MonthlySale",
+        "description": "Stores historical sales data."
       }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure data consistency, security, and scalability for the Hardware Hub application. It utilizes path-based ownership for private user data (customers), a dedicated admin collection, and denormalization of authorization data to avoid `get()` calls in security rules, thus ensuring Authorization Independence.\n\n*   **Customers:** Customers are stored under `/customers/{customerId}`. Orders, which are specific to each customer, are nested under `/customers/{customerId}/orders/{orderId}`. OrderItems, being specific to orders, are located at `/customers/{customerId}/orders/{orderId}/order_items/{orderItemId}`. This hierarchical structure provides clear ownership and facilitates secure and efficient data access.  Customer data is only accessible by the customer themselves, ensuring data privacy.\n*   **Products:** Products are stored in the `/products/{productId}` collection. This collection is publicly readable, enabling all users to view product details.  Admin users have write access to this collection.\n*   **Admins:** Admin user data is stored in the `/admins/{adminId}` collection.  Access to this collection is restricted to authenticated admins.\n*   **StockAlerts:** StockAlerts, associated with specific products, are stored in `/products/{productId}/stock_alerts/{stockAlertId}`. This allows for efficient querying of alerts for a particular product.\n*   **Roles:** The system employs a dedicated collection, `/roles_admin/{uid}`, to manage admin roles. The existence of a document in this collection grants admin privileges. This approach simplifies security rules, making them easier to understand and maintain.\n\n**Authorization Independence:**\n\n*   Order and OrderItems include the customerId. This means that even without a `get()` call, a rule knows the `customerId` and can enforce the rule that only the customer can read the order.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure segregates data based on access requirements. Public product information resides in `/products`, accessible to everyone. Customer-specific data (orders) resides under `/customers/{customerId}`, ensuring that listing orders is only possible within a customer's own scope."
+    ]
   }
 }

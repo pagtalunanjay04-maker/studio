@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const settingsSchema = z.object({
   name: z.string().min(2, 'Shop name is required'),
@@ -19,7 +20,7 @@ const settingsSchema = z.object({
 });
 
 export function SettingsForm() {
-  const { shopInfo, dispatch } = useAppContext();
+  const { shopInfo, dispatch, isDataLoading } = useAppContext();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof settingsSchema>>({
@@ -32,11 +33,43 @@ export function SettingsForm() {
   }, [shopInfo, form]);
 
   function onSubmit(values: z.infer<typeof settingsSchema>) {
-    dispatch({ type: 'UPDATE_SHOP_INFO', payload: values });
+    dispatch({ type: 'UPDATE_SHOP_INFO', payload: { shopInfo: values } as any });
     toast({
       title: 'Settings Updated',
       description: 'Your public shop information has been saved.',
     });
+  }
+  
+  if (isDataLoading) {
+    return (
+      <Card className="w-full max-w-2xl">
+        <CardHeader>
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-full max-w-sm" />
+        </CardHeader>
+        <CardContent className="space-y-6">
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="flex justify-end">
+              <Skeleton className="h-10 w-32" />
+            </div>
+        </CardContent>
+      </Card>
+    )
   }
 
   return (

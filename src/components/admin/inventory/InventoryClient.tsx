@@ -7,9 +7,10 @@ import { useAppContext } from '@/contexts/AppContext';
 import { InventoryTable } from './InventoryTable';
 import { ProductForm } from './ProductForm';
 import { Product, Unit } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function InventoryClient() {
-  const { products } = useAppContext();
+  const { products, isDataLoading } = useAppContext();
   const [isFormOpen, setFormOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [defaultUnit, setDefaultUnit] = useState<Unit>('piece');
@@ -19,6 +20,21 @@ export function InventoryClient() {
     setDefaultUnit(unit);
     setFormOpen(true);
   };
+
+  if (isDataLoading) {
+    return (
+        <div className="p-4 md:p-6 lg:p-8 space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+                <Skeleton className="h-10 w-80" />
+                <div className="flex gap-2 self-end sm:self-auto">
+                    <Skeleton className="h-9 w-32" />
+                    <Skeleton className="h-9 w-36" />
+                </div>
+            </div>
+            <Skeleton className="h-96 w-full" />
+        </div>
+    );
+  }
 
   return (
     <div className="p-4 md:p-6 lg:p-8">

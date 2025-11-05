@@ -10,6 +10,7 @@ export const DEFAULT_SHOP_INFO: ShopInfo = {
 
 const productPlaceholders = PlaceHolderImages;
 
+// This data is now only used to seed the database if it's empty.
 export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_001',
