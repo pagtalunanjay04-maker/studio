@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   Sidebar,
   SidebarHeader,
@@ -20,10 +20,10 @@ import {
   History,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
+import Link from 'next/link';
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { orders, products } = useAppContext();
 
   const newOrderCount = orders.filter(order => order.status === 'new').length;
@@ -58,15 +58,17 @@ export function AdminSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                onClick={() => router.push(item.href)}
-                isActive={pathname.startsWith(item.href)}
-                tooltip={item.label}
-              >
-                <item.icon />
-                <span>{item.label}</span>
-                {item.badge && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
-                {item.indicators && <div className="ml-auto">{item.indicators}</div>}
+                <SidebarMenuButton
+                    asChild
+                    isActive={pathname.startsWith(item.href)}
+                    tooltip={item.label}
+                >
+                    <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                        {item.badge && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
+                        {item.indicators && <div className="ml-auto">{item.indicators}</div>}
+                    </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
