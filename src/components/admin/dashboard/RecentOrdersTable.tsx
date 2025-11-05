@@ -21,7 +21,7 @@ export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
   const recentOrders = orders.slice(0, 5);
 
   return (
-    <Card className="col-span-1 lg:col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>Recent Orders</CardTitle>
         <CardDescription>A list of your 5 most recent orders.</CardDescription>
