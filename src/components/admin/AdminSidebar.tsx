@@ -10,6 +10,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarMenuBadge,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/shared/Logo';
 import {
@@ -19,6 +20,7 @@ import {
   Settings,
   LogOut,
   UserCircle,
+  PanelLeft,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 
@@ -56,8 +58,11 @@ export function AdminSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader>
+      <SidebarHeader className="flex items-center justify-between">
         <Logo />
+        <SidebarTrigger variant="ghost" size="icon" className="hidden md:flex">
+            <PanelLeft />
+        </SidebarTrigger>
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
