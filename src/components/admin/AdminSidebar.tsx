@@ -10,7 +10,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarMenuBadge,
-  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/shared/Logo';
 import {
@@ -58,10 +57,7 @@ export function AdminSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="flex items-center justify-between">
-          <Logo />
-          <SidebarTrigger className="hidden sm:flex" />
-        </div>
+        <Logo />
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
