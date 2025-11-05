@@ -2,12 +2,25 @@
 
 import { useEffect, use } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { AppContext } from '@/contexts/AppContext';
+import { AppContext, useAppContext } from '@/contexts/AppContext';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeft, LogOut } from 'lucide-react';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const context = use(AppContext);
@@ -42,6 +55,13 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
+  const { dispatch } = useAppContext();
+  const router = useRouter();
+
+  const handleLogout = () => {
+      dispatch({ type: 'ADMIN_LOGOUT' });
+      router.push('/admin/login');
+  };
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
@@ -57,7 +77,29 @@ export default function AdminLayout({
               <PanelLeft className="h-5 w-5" />
               <span className="sr-only">Toggle Menu</span>
             </SidebarTrigger>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <LogOut className="h-5 w-5" />
+                    <span className="sr-only">Logout</span>
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      You will be returned to the admin login screen.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout} className="bg-destructive hover:bg-destructive/90">Logout</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </header>
           <div className="min-h-screen">
             {children}
