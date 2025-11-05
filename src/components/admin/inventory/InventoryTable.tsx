@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 type InventoryTableProps = {
   products: Product[];
@@ -68,9 +69,10 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
           {products.length > 0 ? (
             products.map(product => {
                 const stockLevel = product.stock;
-                let stockBadge: "default" | "secondary" | "destructive" | "outline" | null | undefined = 'secondary';
-                if(stockLevel === 0) stockBadge = 'destructive';
-                else if (stockLevel < 10) stockBadge = 'outline';
+                
+                let stockStatus: 'In Stock' | 'Low Stock' | 'Out of Stock' = 'In Stock';
+                if (stockLevel === 0) stockStatus = 'Out of Stock';
+                else if (stockLevel < 10) stockStatus = 'Low Stock';
 
                 return(
                     <TableRow key={product.id}>
@@ -86,7 +88,18 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>
-                        <Badge variant={stockBadge}>{stockLevel} in stock</Badge>
+                        <div className="flex items-center gap-2">
+                           <span className={cn(
+                               "text-sm",
+                               stockStatus === 'Out of Stock' && "text-red-600",
+                               stockStatus === 'Low Stock' && "text-orange-600"
+                           )}>{product.stock} in stock</span>
+                           {stockStatus !== 'In Stock' && (
+                            <Badge variant={stockStatus === 'Out of Stock' ? 'destructive' : 'secondary'} className={cn(stockStatus === 'Low Stock' && 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200')}>
+                                {stockStatus}
+                            </Badge>
+                           )}
+                        </div>
                     </TableCell>
                     <TableCell>{formatCurrency(product.price)}/{product.unit}</TableCell>
                     <TableCell className="text-right">

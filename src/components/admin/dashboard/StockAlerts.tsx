@@ -1,101 +1,56 @@
 'use client';
 
-import { useState } from 'react';
-import { generateStockAlerts } from '@/ai/flows/predictive-stock-alerts';
 import { useAppContext } from '@/contexts/AppContext';
-import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Bot, Lightbulb, Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { PackageWarning } from 'lucide-react';
 
 export function StockAlerts() {
-  const { products, orders } = useAppContext();
-  const [loading, setLoading] = useState(false);
-  const [alerts, setAlerts] = useState<any[]>([]);
-  const { toast } = useToast();
+  const { products } = useAppContext();
   
-  const ALERT_THRESHOLD = 0.2; // 20%
+  const outOfStockItems = products.filter(p => p.stock === 0);
+  const lowStockItems = products.filter(p => p.stock > 0 && p.stock < 10);
 
-  const handleGenerateAlerts = async () => {
-    setLoading(true);
-    setAlerts([]);
-    
-    try {
-      // For simplicity, we're using all orders as historical data.
-      // In a real app, you might filter by a time period.
-      const historicalSalesData = JSON.stringify(orders.map(o => ({
-        date: o.date,
-        items: o.items.map(i => ({ productId: i.productId, quantity: i.quantity }))
-      })));
-
-      const currentInventory = JSON.stringify(products.map(p => ({
-        productId: p.id,
-        name: p.name,
-        stock: p.stock
-      })));
-
-      const result = await generateStockAlerts({
-        historicalSalesData,
-        currentInventory,
-        alertThreshold: ALERT_THRESHOLD,
-      });
-
-      const parsedAlerts = JSON.parse(result.lowStockAlerts);
-      setAlerts(parsedAlerts);
-
-      if (parsedAlerts.length === 0) {
-        toast({
-            title: "Stock Levels Healthy",
-            description: "AI analysis completed. No immediate stock risks found."
-        });
-      }
-
-    } catch (error) {
-      console.error('Failed to generate stock alerts:', error);
-      toast({
-        title: 'Error Generating Alerts',
-        description: 'Could not get predictions from the AI model.',
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const hasAlerts = outOfStockItems.length > 0 || lowStockItems.length > 0;
 
   return (
-    <div className="col-span-1 lg:col-span-2 space-y-4 rounded-lg bg-card p-4 shadow-sm">
-        <div className="flex items-center justify-between">
-            <div className='flex items-center gap-2'>
-                <Bot className="h-6 w-6 text-primary" />
-                <h3 className="text-lg font-semibold font-headline">Predictive Stock Alerts</h3>
-            </div>
-            <Button onClick={handleGenerateAlerts} disabled={loading} size="sm">
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Analyze Stock
-            </Button>
+    <div className="space-y-4 rounded-lg bg-card p-4 shadow-sm">
+      <div className='flex items-center gap-2'>
+        <PackageWarning className="h-6 w-6 text-primary" />
+        <h3 className="text-lg font-semibold font-headline">Stock Status</h3>
+      </div>
+
+      {hasAlerts ? (
+        <div className="grid gap-4 md:grid-cols-2">
+            {outOfStockItems.length > 0 && (
+                <Alert variant="destructive">
+                <AlertTitle className="font-bold">Out of Stock</AlertTitle>
+                <AlertDescription>
+                    <ul className="list-disc pl-5 mt-2 text-sm">
+                    {outOfStockItems.map(item => (
+                        <li key={item.id}>{item.name}</li>
+                    ))}
+                    </ul>
+                </AlertDescription>
+                </Alert>
+            )}
+            {lowStockItems.length > 0 && (
+                <Alert className="border-orange-400 text-orange-700 [&>svg]:text-orange-700">
+                <AlertTitle className="font-bold text-orange-800">Low Stock</AlertTitle>
+                <AlertDescription>
+                     <ul className="list-disc pl-5 mt-2 text-sm">
+                    {lowStockItems.map(item => (
+                        <li key={item.id}>{item.name} (Stock: {item.stock})</li>
+                    ))}
+                    </ul>
+                </AlertDescription>
+                </Alert>
+            )}
         </div>
-
-      {alerts.length > 0 && (
-        <Alert>
-          <Lightbulb className="h-4 w-4" />
-          <AlertTitle>Low Stock Predictions</AlertTitle>
-          <AlertDescription>
-            <ul className="list-disc pl-5">
-              {alerts.map((alert, index) => (
-                <li key={index}>
-                  <strong>{alert.name}</strong> is predicted to run low. Current stock: {alert.stock}.
-                </li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      { !loading && alerts.length === 0 &&
+      ) : (
         <div className="text-center text-sm text-muted-foreground py-4">
-            <p>Click "Analyze Stock" to get AI-powered predictions on items that might run low soon.</p>
+          <p>All product stock levels are healthy.</p>
         </div>
-      }
+      )}
     </div>
   );
 }

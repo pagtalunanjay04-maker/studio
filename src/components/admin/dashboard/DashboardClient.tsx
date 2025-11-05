@@ -7,7 +7,6 @@ import { LiveClock } from './LiveClock';
 import { MetricCard } from './MetricCard';
 import { RecentOrdersTable } from './RecentOrdersTable';
 import { SalesChart } from './SalesChart';
-import { StockAlerts } from './StockAlerts';
 
 export function DashboardClient() {
   const { products, orders } = useAppContext();
@@ -43,9 +42,6 @@ export function DashboardClient() {
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
         <SalesChart orders={orders} />
         <RecentOrdersTable orders={orders} />
-      </div>
-      <div className="mt-6">
-        <StockAlerts />
       </div>
     </div>
   );
