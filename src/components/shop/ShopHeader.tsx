@@ -26,7 +26,7 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
             </Link>
           </Button>
           <div className="hidden md:block">
-            <Logo />
+            <Logo variant="header"/>
           </div>
         </div>
 

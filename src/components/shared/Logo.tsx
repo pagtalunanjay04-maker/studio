@@ -5,15 +5,28 @@ import { cn } from "@/lib/utils";
 type LogoProps = {
   className?: string;
   isMobile?: boolean;
+  variant?: 'sidebar' | 'header';
 };
 
-export function Logo({ className, isMobile = false }: LogoProps) {
+export function Logo({ className, isMobile = false, variant = 'sidebar' }: LogoProps) {
   return (
     <Link href="/" className={cn("flex items-center gap-2 text-lg font-bold", className)}>
-      <div className="rounded-md bg-sidebar-primary p-2 text-sidebar-primary-foreground">
+      <div className={cn(
+          "rounded-md p-2",
+          variant === 'sidebar' && "bg-sidebar-primary text-sidebar-primary-foreground",
+          variant === 'header' && "bg-primary text-primary-foreground"
+      )}>
         <HardHat className={cn("h-5 w-5", isMobile && "h-6 w-6")} />
       </div>
-      {!isMobile && <span className="font-headline text-sidebar-foreground">Gliding Hardware</span>}
+      {!isMobile && (
+        <span className={cn(
+            "font-headline",
+            variant === 'sidebar' && "text-sidebar-foreground",
+            variant === 'header' && "text-primary dark:text-primary-foreground"
+        )}>
+            Gliding Hardware
+        </span>
+      )}
     </Link>
   );
 }
