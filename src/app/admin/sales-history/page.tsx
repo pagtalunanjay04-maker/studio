@@ -8,15 +8,43 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { useAppContext } from '@/contexts/AppContext';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SalesHistoryPage() {
-  const { monthlySalesHistory } = useAppContext();
+  const { monthlySalesHistory, dispatch } = useAppContext();
+  const { toast } = useToast();
+
+  const handleDelete = (saleId: string, monthYear: string) => {
+    dispatch({ type: 'DELETE_MONTHLY_SALE', payload: saleId });
+    toast({
+      title: 'Sales Record Deleted',
+      description: `The record for ${monthYear} has been removed.`,
+      variant: 'destructive',
+    });
+  };
 
   return (
     <div className="p-4 md:p-8">
@@ -41,6 +69,7 @@ export default function SalesHistoryPage() {
                 <TableHead>Month</TableHead>
                 <TableHead>Date Posted</TableHead>
                 <TableHead className="text-right">Sales Amount</TableHead>
+                <TableHead className="w-[100px] text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -50,11 +79,42 @@ export default function SalesHistoryPage() {
                     <TableCell className="font-medium">{record.monthYear}</TableCell>
                     <TableCell>{new Date(record.postedAt).toLocaleString()}</TableCell>
                     <TableCell className="text-right font-medium">{formatCurrency(record.sales)}</TableCell>
+                     <TableCell className="text-right">
+                        <AlertDialog>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Open menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <AlertDialogTrigger asChild>
+                                <DropdownMenuItem className="text-destructive focus:text-destructive">
+                                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                              </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the sales record for {record.monthYear}.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(record.id, record.monthYear)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                    </TableCell>
                     </TableRow>
                 ))
                 ) : (
                 <TableRow>
-                    <TableCell colSpan={3} className="text-center h-24">
+                    <TableCell colSpan={4} className="text-center h-24">
                     No sales history has been posted yet.
                     </TableCell>
                 </TableRow>
