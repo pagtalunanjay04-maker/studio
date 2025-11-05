@@ -21,7 +21,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -38,7 +37,6 @@ import { Upload } from 'lucide-react';
 
 const productSchema = z.object({
   name: z.string().min(2, 'Name is required'),
-  description: z.string().min(10, 'Description must be at least 10 characters'),
   price: z.coerce.number().min(0.01, 'Price must be positive'),
   stock: z.coerce.number().min(0, 'Stock cannot be negative'),
   unit: z.enum(['piece', 'kg']),
@@ -65,7 +63,6 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
       if (product) {
         form.reset({
           name: product.name,
-          description: product.description,
           price: product.price,
           stock: product.stock,
           unit: product.unit,
@@ -74,7 +71,6 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
       } else {
         form.reset({
           name: '',
-          description: '',
           price: 0,
           stock: 0,
           unit: 'piece',
@@ -111,6 +107,7 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
     const newProductData: Product = {
       ...values,
       id: product?.id || `prod_${Date.now()}`,
+      description: product?.description || '',
       imageUrl: imagePreview,
       imageHint: values.name.toLowerCase().split(' ').slice(0,2).join(' '),
     };
@@ -140,17 +137,6 @@ export function ProductForm({ isOpen, onOpenChange, product }: ProductFormProps)
                 <FormItem>
                   <FormLabel>Product Name</FormLabel>
                   <FormControl><Input {...field} /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl><Textarea {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}

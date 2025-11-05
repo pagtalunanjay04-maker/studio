@@ -14,7 +14,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_001',
     name: 'Claw Hammer',
-    description: 'A sturdy 16oz claw hammer, perfect for general-purpose work.',
+    description: '',
     price: 15.99,
     stock: 50,
     unit: 'piece',
@@ -24,7 +24,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_002',
     name: 'Screwdriver Set',
-    description: '6-piece set with Phillips and flat-head screwdrivers.',
+    description: '',
     price: 22.50,
     stock: 35,
     unit: 'piece',
@@ -34,7 +34,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_003',
     name: 'Combination Wrench Set',
-    description: '12-piece metric combination wrench set for versatile use.',
+    description: '',
     price: 45.00,
     stock: 20,
     unit: 'piece',
@@ -44,7 +44,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_004',
     name: 'Interior Paint (White)',
-    description: '1-gallon bucket of premium white interior paint, low VOC.',
+    description: '',
     price: 35.00,
     stock: 40,
     unit: 'piece',
@@ -54,7 +54,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_005',
     name: 'Common Nails',
-    description: '1-inch common nails for various woodworking projects.',
+    description: '',
     price: 5.50,
     stock: 100, // in kgs
     unit: 'kg',
@@ -64,7 +64,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_006',
     name: 'Drywall Screws',
-    description: '1.5-inch coarse thread drywall screws.',
+    description: '',
     price: 8.75,
     stock: 120, // in kgs
     unit: 'kg',
@@ -74,7 +74,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_007',
     name: 'Retractable Tape Measure',
-    description: '25-foot heavy-duty retractable tape measure.',
+    description: '',
     price: 12.00,
     stock: 60,
     unit: 'piece',
@@ -84,7 +84,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_008',
     name: 'Cordless Power Drill',
-    description: '20V cordless power drill with rechargeable battery and charger.',
+    description: '',
     price: 89.99,
     stock: 15,
     unit: 'piece',
@@ -94,7 +94,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     {
     id: 'prod_009',
     name: 'Sandpaper Pack',
-    description: 'Assorted grit sandpaper pack for finishing surfaces.',
+    description: '',
     price: 9.99,
     stock: 75,
     unit: 'piece',
@@ -104,7 +104,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     {
     id: 'prod_010',
     name: 'Safety Goggles',
-    description: 'Clear, anti-fog, scratch-resistant safety goggles.',
+    description: '',
     price: 7.25,
     stock: 100,
     unit: 'piece',

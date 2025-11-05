@@ -58,7 +58,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
             </Badge>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">{product.description}</p>
+        {product.description && <p className="mt-2 text-sm text-muted-foreground">{product.description}</p>}
       </CardContent>
       <CardFooter className="flex items-center justify-between p-4 pt-0">
         <p className="text-xl font-bold text-primary">
