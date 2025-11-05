@@ -23,8 +23,8 @@ export function StockAlerts() {
       {hasAlerts ? (
         <div className="grid gap-4 md:grid-cols-2">
             {outOfStockItems.length > 0 && (
-                <Alert variant="destructive">
-                <AlertTitle className="font-bold">Out of Stock</AlertTitle>
+                <Alert className="bg-red-50 border border-red-200 text-red-900 dark:bg-red-950 dark:border-red-900 dark:text-red-200 [&>svg]:text-red-600 dark:[&>svg]:text-red-400">
+                <AlertTitle className="font-bold text-red-950 dark:text-red-100">Out of Stock</AlertTitle>
                 <AlertDescription>
                     <ul className="list-disc pl-5 mt-2 text-sm">
                     {outOfStockItems.map(item => (
