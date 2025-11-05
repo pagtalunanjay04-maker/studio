@@ -20,9 +20,7 @@ export function OrdersClient() {
   };
 
   return (
-    <div className="p-4 md:p-8">
-      <h1 className="text-3xl font-bold font-headline mb-6">Order Management</h1>
-
+    <>
       <OrdersTable orders={orders} onViewOrder={handleViewOrder} />
 
       <OrderDetails 
@@ -30,6 +28,6 @@ export function OrdersClient() {
         isOpen={isDetailsOpen}
         onOpenChange={setDetailsOpen}
       />
-    </div>
+    </>
   );
 }

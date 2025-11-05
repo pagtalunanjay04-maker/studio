@@ -11,13 +11,24 @@ import {
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { useAppContext } from '@/contexts/AppContext';
 import { formatCurrency } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 
 export default function SalesHistoryPage() {
   const { monthlySalesHistory } = useAppContext();
 
   return (
     <div className="p-4 md:p-8">
-        <h1 className="text-3xl font-bold font-headline mb-6">Monthly Sales History</h1>
+        <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl font-bold font-headline">Monthly Sales History</h1>
+             <Button asChild variant="outline">
+                <Link href="/admin/dashboard">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Dashboard
+                </Link>
+            </Button>
+        </div>
         <Card>
         <CardHeader>
             <CardTitle>All Posted Sales</CardTitle>
