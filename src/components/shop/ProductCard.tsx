@@ -31,10 +31,6 @@ export function ProductCard({ product }: ProductCardProps) {
     const quantityToAdd = product.unit === 'piece' ? 1 : 0.1;
 
     dispatch({ type: 'ADD_TO_CART', payload: { productId: product.id, quantity: quantityToAdd } });
-    toast({
-      title: 'Added to cart',
-      description: `${product.name} has been added to your order.`,
-    });
   };
 
   return (
