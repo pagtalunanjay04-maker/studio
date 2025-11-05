@@ -13,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useAppContext } from '@/contexts/AppContext';
 import { Eye, EyeOff, HardHat } from 'lucide-react';
 import Link from 'next/link';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const loginSchema = z.object({
   username: z.string().email('Invalid email address'),
@@ -66,7 +65,7 @@ export default function AdminLoginPage() {
                   <FormItem>
                     <FormLabel>Username</FormLabel>
                     <FormControl>
-                      <Input placeholder="GlidingStore@gmail.com" {...field} />
+                      <Input placeholder="Enter your email" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -82,7 +81,7 @@ export default function AdminLoginPage() {
                       <div className="relative">
                         <Input
                           type={showPassword ? 'text' : 'password'}
-                          placeholder="AdminGS2025@gmail.com"
+                          placeholder="Enter your password"
                           {...field}
                         />
                         <Button
