@@ -2,7 +2,7 @@
 
 import { useAppContext } from '@/contexts/AppContext';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { PackageWarning } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 export function StockAlerts() {
   const { products } = useAppContext();
@@ -15,7 +15,7 @@ export function StockAlerts() {
   return (
     <div className="space-y-4 rounded-lg bg-card p-4 shadow-sm">
       <div className='flex items-center gap-2'>
-        <PackageWarning className="h-6 w-6 text-primary" />
+        <AlertTriangle className="h-6 w-6 text-primary" />
         <h3 className="text-lg font-semibold font-headline">Stock Status</h3>
       </div>
 
