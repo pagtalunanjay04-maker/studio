@@ -6,7 +6,7 @@ import { formatCurrency } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { DollarSign, History } from 'lucide-react';
+import { History } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -56,7 +56,7 @@ export function EditableMonthlySales() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">Monthly Sales</CardTitle>
-        <DollarSign className="h-4 w-4 text-muted-foreground" />
+        <div className="h-4 w-4 text-muted-foreground font-bold">₱</div>
       </CardHeader>
       <CardContent>
         <div 
