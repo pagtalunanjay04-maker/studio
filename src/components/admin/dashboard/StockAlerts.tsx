@@ -3,6 +3,7 @@
 import { useAppContext } from '@/contexts/AppContext';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function StockAlerts() {
   const { products } = useAppContext();
@@ -34,8 +35,8 @@ export function StockAlerts() {
                 </Alert>
             )}
             {lowStockItems.length > 0 && (
-                <Alert className="border-orange-400 text-orange-700 [&>svg]:text-orange-700">
-                <AlertTitle className="font-bold text-orange-800">Low Stock</AlertTitle>
+                <Alert className="bg-yellow-50 border border-yellow-200 text-yellow-900 dark:bg-yellow-950 dark:border-yellow-900 dark:text-yellow-200 [&>svg]:text-yellow-600 dark:[&>svg]:text-yellow-400">
+                <AlertTitle className="font-bold text-yellow-950 dark:text-yellow-100">Low Stock</AlertTitle>
                 <AlertDescription>
                      <ul className="list-disc pl-5 mt-2 text-sm">
                     {lowStockItems.map(item => (
