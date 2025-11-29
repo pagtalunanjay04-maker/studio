@@ -44,7 +44,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const { toast } = useToast();
 
   const handleDelete = (orderId: string) => {
-    dispatch({ type: 'DELETE_ORDER', payload: { orderId } as any });
+    dispatch({ type: 'DELETE_ORDER', payload: { orderId } });
     toast({
       title: 'Order Deleted',
       description: `Order #${orderId.split('_')[1]} has been removed.`,

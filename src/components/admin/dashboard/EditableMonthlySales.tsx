@@ -39,7 +39,7 @@ export function EditableMonthlySales() {
   const handlePostToHistory = () => {
     dispatch({ 
         type: 'POST_MONTHLY_SALES', 
-        payload: { salesData: { sales: salesValue, monthYear: monthYearLabel } } as any
+        payload: { salesData: { sales: salesValue, monthYear: monthYearLabel } }
     });
     toast({
         title: "Sales Posted",

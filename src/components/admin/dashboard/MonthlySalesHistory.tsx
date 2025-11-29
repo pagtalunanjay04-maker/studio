@@ -44,7 +44,7 @@ export function MonthlySalesHistory({ salesHistory }: MonthlySalesHistoryProps) 
   const { toast } = useToast();
 
   const handleDelete = (saleId: string, monthYear: string) => {
-    dispatch({ type: 'DELETE_MONTHLY_SALE', payload: { saleId } as any });
+    dispatch({ type: 'DELETE_MONTHLY_SALE', payload: { saleId } });
     toast({
       title: 'Sales Record Deleted',
       description: `The record for ${monthYear} has been removed.`,

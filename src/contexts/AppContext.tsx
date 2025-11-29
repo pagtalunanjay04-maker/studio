@@ -19,17 +19,17 @@ type Action =
   | { type: 'UPDATE_CART_QUANTITY'; payload: { productId:string; quantity: number } }
   | { type: 'REMOVE_FROM_CART'; payload: string }
   | { type: 'CLEAR_CART' }
-  | { type: 'PLACE_ORDER'; payload: Omit<Order, 'id' | 'date' | 'status'> }
-  | { type: 'ADD_PRODUCT'; payload: Product }
-  | { type: 'UPDATE_PRODUCT'; payload: Product }
-  | { type: 'DELETE_PRODUCT'; payload: string }
+  | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status'> } }
+  | { type: 'ADD_PRODUCT'; payload: { product: Product } }
+  | { type: 'UPDATE_PRODUCT'; payload: { product: Product } }
+  | { type: 'DELETE_PRODUCT'; payload: { productId: string } }
   | { type: 'UPDATE_SHOP_INFO'; payload: ShopInfo }
   | { type: 'ADMIN_LOGIN' }
   | { type: 'ADMIN_LOGOUT' }
   | { type: 'MARK_ORDER_SEEN'; payload: { orderId: string } }
-  | { type: 'POST_MONTHLY_SALES'; payload: { sales: number; monthYear: string } }
-  | { type: 'DELETE_ORDER'; payload: string }
-  | { type: 'DELETE_MONTHLY_SALE'; payload: string };
+  | { type: 'POST_MONTHLY_SALES'; payload: { salesData: { sales: number; monthYear: string } } }
+  | { type: 'DELETE_ORDER'; payload: { orderId: string } }
+  | { type: 'DELETE_MONTHLY_SALE'; payload: { saleId: string } };
 
 const initialState: AppState = {
   products: [],
@@ -88,15 +88,16 @@ const appReducer = (state: AppState, action: Action): AppState => {
       return { ...state, cart: [] };
 
     case 'PLACE_ORDER': {
+      const { order } = action.payload;
       const newOrder: Order = {
-        ...action.payload,
+        ...order,
         id: `order_${Date.now()}`,
         date: new Date().toISOString(),
         status: 'new',
       };
       
       const newProducts = state.products.map(p => {
-        const itemInOrder = action.payload.items.find(item => item.productId === p.id);
+        const itemInOrder = order.items.find(item => item.productId === p.id);
         if (itemInOrder) {
           return { ...p, stock: p.stock - itemInOrder.quantity };
         }
@@ -122,21 +123,21 @@ const appReducer = (state: AppState, action: Action): AppState => {
     case 'ADD_PRODUCT':
       return {
         ...state,
-        products: [action.payload, ...state.products],
+        products: [action.payload.product, ...state.products],
       };
 
     case 'UPDATE_PRODUCT':
       return {
         ...state,
         products: state.products.map(p =>
-          p.id === action.payload.id ? action.payload : p
+          p.id === action.payload.product.id ? action.payload.product : p
         ),
       };
 
     case 'DELETE_PRODUCT':
       return {
         ...state,
-        products: state.products.filter(p => p.id !== action.payload),
+        products: state.products.filter(p => p.id !== action.payload.productId),
       };
       
     case 'UPDATE_SHOP_INFO':
@@ -149,10 +150,11 @@ const appReducer = (state: AppState, action: Action): AppState => {
       return { ...state, isAdmin: false };
 
     case 'POST_MONTHLY_SALES': {
+      const { sales, monthYear } = action.payload.salesData;
       const newHistoryEntry: MonthlySale = {
         id: `ms_${Date.now()}`,
-        monthYear: action.payload.monthYear,
-        sales: action.payload.sales,
+        monthYear: monthYear,
+        sales: sales,
         postedAt: new Date().toISOString(),
       };
       return {
@@ -164,13 +166,13 @@ const appReducer = (state: AppState, action: Action): AppState => {
     case 'DELETE_ORDER':
       return {
         ...state,
-        orders: state.orders.filter(o => o.id !== action.payload),
+        orders: state.orders.filter(o => o.id !== action.payload.orderId),
       };
 
     case 'DELETE_MONTHLY_SALE':
       return {
         ...state,
-        monthlySalesHistory: state.monthlySalesHistory.filter(s => s.id !== action.payload),
+        monthlySalesHistory: state.monthlySalesHistory.filter(s => s.id !== action.payload.saleId),
       };
 
     default:
