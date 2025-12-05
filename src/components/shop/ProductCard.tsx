@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
+import { ShoppingCart } from 'lucide-react';
 
 type ProductCardProps = {
   product: Product;
@@ -31,6 +32,12 @@ export function ProductCard({ product }: ProductCardProps) {
     const quantityToAdd = product.unit === 'piece' ? 1 : 0.1;
 
     dispatch({ type: 'ADD_TO_CART', payload: { productId: product.id, quantity: quantityToAdd } });
+    
+    toast({
+      title: 'Item Added to Cart',
+      description: `${product.name} has been added to your order.`,
+      action: <ShoppingCart className="h-5 w-5 text-foreground" />,
+    });
   };
 
   return (
