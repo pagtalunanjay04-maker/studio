@@ -159,8 +159,13 @@ const appReducer = (state: AppState, action: Action): AppState => {
         orderCount,
         postedAt: new Date().toISOString(),
       };
+      // Mark orders as archived
+      const updatedOrders = state.orders.map(order => 
+        orderIds.includes(order.id) ? { ...order, status: 'archived' } : order
+      );
       return {
         ...state,
+        orders: updatedOrders,
         monthlySalesHistory: [newHistoryEntry, ...state.monthlySalesHistory],
       };
     }
@@ -171,11 +176,22 @@ const appReducer = (state: AppState, action: Action): AppState => {
         orders: state.orders.filter(o => o.id !== action.payload.orderId),
       };
 
-    case 'DELETE_MONTHLY_SALE':
+    case 'DELETE_MONTHLY_SALE': {
+      const saleToDelete = state.monthlySalesHistory.find(s => s.id === action.payload.saleId);
+      if (!saleToDelete) return state;
+
+      // Mark orders from the deleted sale as 'archived-deleted' so they don't reappear
+      // in the current sales period calculation.
+      const updatedOrders = state.orders.map(order => 
+        saleToDelete.orderIds.includes(order.id) ? { ...order, status: 'archived-deleted' } : order
+      );
+
       return {
         ...state,
+        orders: updatedOrders,
         monthlySalesHistory: state.monthlySalesHistory.filter(s => s.id !== action.payload.saleId),
       };
+    }
 
     default:
       return state;

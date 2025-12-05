@@ -19,10 +19,10 @@ export function DashboardClient() {
   useEffect(() => {
     setIsClient(true);
   }, []);
+  
+  // Filter for orders that are not yet archived into a sales history report
+  const currentPeriodOrders = orders.filter(order => order.status === 'new' || order.status === 'seen');
 
-  const lastPostDate = monthlySalesHistory.length > 0 ? new Date(monthlySalesHistory[0].postedAt) : new Date(0);
-
-  const currentPeriodOrders = orders.filter(order => new Date(order.date) > lastPostDate);
   const totalProducts = products.length;
 
   if (!isClient) {

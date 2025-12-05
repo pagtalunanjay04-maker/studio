@@ -39,6 +39,20 @@ type OrdersTableProps = {
   onViewOrder: (order: Order) => void;
 };
 
+const getStatusVariant = (status: Order['status']) => {
+    switch (status) {
+        case 'new':
+            return 'destructive';
+        case 'seen':
+            return 'secondary';
+        case 'archived':
+        case 'archived-deleted':
+            return 'outline';
+        default:
+            return 'default';
+    }
+}
+
 export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
@@ -79,7 +93,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{new Date(order.date).toLocaleDateString()}</TableCell>
                 <TableCell className="hidden sm:table-cell">
-                  <Badge variant={order.status === 'new' ? 'destructive' : 'secondary'}>{order.status}</Badge>
+                  <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right font-medium">{formatCurrency(order.total)}</TableCell>
                 <TableCell className="text-right">

@@ -32,7 +32,7 @@ export type Order = {
   items: OrderItem[];
   total: number;
   date: string;
-  status: 'new' | 'seen';
+  status: 'new' | 'seen' | 'archived' | 'archived-deleted';
 };
 
 export type ShopInfo = {
