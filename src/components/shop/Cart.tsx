@@ -71,7 +71,7 @@ export function Cart({ isOpen, onOpenChange }: CartProps) {
                             <div className="flex-grow">
                                 <p className="font-semibold">{product.name}</p>
                                 <p className="text-sm text-muted-foreground">{formatCurrency(product.price)} / {product.unit}</p>
-                                <p className="text-xs text-muted-foreground mt-1">Stock available: {product.stock}</p>
+                                <p className="text-xs text-muted-foreground mt-1">Stock available: {remainingStock}</p>
                                 <div className="flex items-center gap-2 mt-2">
                                     <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(product.id, item.quantity - (product.unit === 'kg' ? 0.1 : 1), product.stock)}><Minus size={16}/></Button>
                                     <Input
@@ -83,7 +83,15 @@ export function Cart({ isOpen, onOpenChange }: CartProps) {
                                         min={product.unit === 'kg' ? 0.1 : 1}
                                         max={product.stock}
                                     />
-                                    <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(product.id, item.quantity + (product.unit === 'kg' ? 0.1 : 1), product.stock)}><Plus size={16}/></Button>
+                                    <Button 
+                                      size="icon" 
+                                      variant="outline" 
+                                      className="h-8 w-8" 
+                                      onClick={() => handleQuantityChange(product.id, item.quantity + (product.unit === 'kg' ? 0.1 : 1), product.stock)}
+                                      disabled={item.quantity >= product.stock}
+                                    >
+                                      <Plus size={16}/>
+                                    </Button>
                                 </div>
                             </div>
                             <div className="text-right">
