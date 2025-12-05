@@ -10,7 +10,6 @@ import { RecentOrdersTable } from './RecentOrdersTable';
 import { StockAlerts } from './StockAlerts';
 import { EditableMonthlySales } from './EditableMonthlySales';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MonthlySalesHistory } from './MonthlySalesHistory';
 
 export function DashboardClient() {
   const { products, orders, monthlySalesHistory } = useAppContext();
@@ -67,7 +66,6 @@ export function DashboardClient() {
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-3 space-y-6">
           <StockAlerts />
-          <MonthlySalesHistory salesHistory={monthlySalesHistory} />
           <RecentOrdersTable orders={orders} />
         </div>
       </div>
