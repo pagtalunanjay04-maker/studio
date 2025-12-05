@@ -34,6 +34,8 @@ import {
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
 
 type InventoryTableProps = {
   products: Product[];
@@ -43,6 +45,8 @@ type InventoryTableProps = {
 export function InventoryTable({ products, onEdit }: InventoryTableProps) {
     const { dispatch } = useAppContext();
     const { toast } = useToast();
+    const [editingCell, setEditingCell] = useState<{ id: string; field: 'stock' | 'price' } | null>(null);
+    const [editValue, setEditValue] = useState<number>(0);
 
     const handleDelete = (productId: string, productName: string) => {
         dispatch({ type: 'DELETE_PRODUCT', payload: { productId } });
@@ -52,6 +56,31 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
             variant: "destructive"
         })
     }
+
+    const handleEditClick = (product: Product, field: 'stock' | 'price') => {
+        setEditingCell({ id: product.id, field });
+        setEditValue(product[field]);
+    };
+
+    const handleUpdate = (product: Product) => {
+        if (editingCell) {
+            const updatedProduct = { ...product, [editingCell.field]: editValue };
+            dispatch({ type: 'UPDATE_PRODUCT', payload: { product: updatedProduct } });
+            toast({
+                title: `Product Updated`,
+                description: `${product.name}'s ${editingCell.field} has been set to ${editingCell.field === 'price' ? formatCurrency(editValue) : editValue}.`
+            });
+            setEditingCell(null);
+        }
+    };
+    
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, product: Product) => {
+        if (e.key === 'Enter') {
+            handleUpdate(product);
+        } else if (e.key === 'Escape') {
+            setEditingCell(null);
+        }
+    };
 
   return (
     <div className="rounded-lg border">
@@ -87,21 +116,48 @@ export function InventoryTable({ products, onEdit }: InventoryTableProps) {
                         />
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell>
-                        <div className="flex items-center gap-2">
-                           <span className={cn(
-                               "text-sm",
-                               stockStatus === 'Out of Stock' && "text-red-600",
-                               stockStatus === 'Low Stock' && "text-orange-600"
-                           )}>{product.stock} in stock</span>
-                           {stockStatus !== 'In Stock' && (
-                            <Badge variant={stockStatus === 'Out of Stock' ? 'destructive' : 'secondary'} className={cn(stockStatus === 'Low Stock' && 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200 dark:bg-yellow-950 dark:border-yellow-900 dark:text-yellow-200 dark:hover:bg-yellow-900')}>
-                                {stockStatus}
-                            </Badge>
-                           )}
-                        </div>
+                    <TableCell onClick={() => handleEditClick(product, 'stock')} className="cursor-pointer">
+                        {editingCell?.id === product.id && editingCell?.field === 'stock' ? (
+                             <Input
+                                type="number"
+                                value={editValue}
+                                onChange={(e) => setEditValue(parseFloat(e.target.value) || 0)}
+                                onBlur={() => handleUpdate(product)}
+                                onKeyDown={(e) => handleKeyDown(e, product)}
+                                autoFocus
+                                className="h-8 w-24"
+                            />
+                        ) : (
+                            <div className="flex items-center gap-2">
+                            <span className={cn(
+                                "text-sm",
+                                stockStatus === 'Out of Stock' && "text-red-600",
+                                stockStatus === 'Low Stock' && "text-orange-600"
+                            )}>{product.stock} in stock</span>
+                            {stockStatus !== 'In Stock' && (
+                                <Badge variant={stockStatus === 'Out of Stock' ? 'destructive' : 'secondary'} className={cn(stockStatus === 'Low Stock' && 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200 dark:bg-yellow-950 dark:border-yellow-900 dark:text-yellow-200 dark:hover:bg-yellow-900')}>
+                                    {stockStatus}
+                                </Badge>
+                            )}
+                            </div>
+                        )}
                     </TableCell>
-                    <TableCell>{formatCurrency(product.price)}/{product.unit}</TableCell>
+                    <TableCell onClick={() => handleEditClick(product, 'price')} className="cursor-pointer">
+                         {editingCell?.id === product.id && editingCell?.field === 'price' ? (
+                             <Input
+                                type="number"
+                                value={editValue}
+                                onChange={(e) => setEditValue(parseFloat(e.target.value) || 0)}
+                                onBlur={() => handleUpdate(product)}
+                                onKeyDown={(e) => handleKeyDown(e, product)}
+                                autoFocus
+                                className="h-8 w-24"
+                                step="0.01"
+                            />
+                        ) : (
+                           `${formatCurrency(product.price)}/${product.unit}`
+                        )}
+                    </TableCell>
                     <TableCell className="text-right">
                     <AlertDialog>
                        <DropdownMenu>
