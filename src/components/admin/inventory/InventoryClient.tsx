@@ -33,7 +33,6 @@ export function InventoryClient() {
                 <Skeleton className="h-10 w-80" />
                 <div className="flex gap-2 self-end sm:self-auto">
                     <Skeleton className="h-9 w-32" />
-                    <Skeleton className="h-9 w-36" />
                 </div>
             </div>
             <Skeleton className="h-96 w-full" />
@@ -49,10 +48,6 @@ export function InventoryClient() {
           <Button onClick={() => handleOpenForm(null, 'piece')} size="sm">
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Product
-          </Button>
-          <Button onClick={() => handleOpenForm(null, 'kg')} variant="secondary" size="sm">
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add By Weight
           </Button>
         </div>
       </div>
