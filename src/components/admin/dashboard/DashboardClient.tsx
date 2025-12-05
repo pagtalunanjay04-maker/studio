@@ -9,7 +9,6 @@ import { RecentOrdersTable } from './RecentOrdersTable';
 import { StockAlerts } from './StockAlerts';
 import { EditableMonthlySales } from './EditableMonthlySales';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MonthlySalesHistory } from './MonthlySalesHistory';
 
 
 export function DashboardClient() {
@@ -68,7 +67,6 @@ export function DashboardClient() {
         <div className="lg:col-span-3 space-y-6">
           <StockAlerts />
           <RecentOrdersTable orders={orders} />
-          <MonthlySalesHistory salesHistory={monthlySalesHistory} />
         </div>
       </div>
     </div>
