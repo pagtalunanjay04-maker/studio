@@ -64,12 +64,14 @@ export function Cart({ isOpen, onOpenChange }: CartProps) {
                 <div className="pr-4">
                   {cartItems.map(item => {
                     const product = item.product!;
+                    const remainingStock = product.stock - item.quantity;
                     return (
                         <div key={item.productId} className="flex items-start gap-4 py-4">
                             <Image src={product.imageUrl} alt={product.name} width={64} height={64} className="rounded-md object-cover" data-ai-hint={product.imageHint} />
                             <div className="flex-grow">
                                 <p className="font-semibold">{product.name}</p>
                                 <p className="text-sm text-muted-foreground">{formatCurrency(product.price)} / {product.unit}</p>
+                                <p className="text-xs text-muted-foreground mt-1">Stock available: {product.stock}</p>
                                 <div className="flex items-center gap-2 mt-2">
                                     <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(product.id, item.quantity - (product.unit === 'kg' ? 0.1 : 1), product.stock)}><Minus size={16}/></Button>
                                     <Input
