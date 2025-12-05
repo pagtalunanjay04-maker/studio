@@ -9,24 +9,21 @@ import { Input } from '@/components/ui/input';
 import { History } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Order } from '@/lib/types';
 
 
-export function EditableMonthlySales() {
-  const { orders, dispatch } = useAppContext();
+type EditableMonthlySalesProps = {
+    currentPeriodOrders: Order[];
+};
+
+export function EditableMonthlySales({ currentPeriodOrders }: EditableMonthlySalesProps) {
+  const { dispatch } = useAppContext();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
 
-  const now = new Date();
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
-  const monthYearLabel = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+  const monthYearLabel = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
 
-  const calculatedSales = orders
-    .filter(order => {
-        const orderDate = new Date(order.date);
-        return orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear;
-    })
-    .reduce((sum, order) => sum + order.total, 0);
+  const calculatedSales = currentPeriodOrders.reduce((sum, order) => sum + order.total, 0);
 
   const [salesValue, setSalesValue] = useState(calculatedSales);
 
@@ -37,13 +34,21 @@ export function EditableMonthlySales() {
   }, [calculatedSales, isEditing]);
 
   const handlePostToHistory = () => {
+    const orderIds = currentPeriodOrders.map(o => o.id);
     dispatch({ 
         type: 'POST_MONTHLY_SALES', 
-        payload: { salesData: { sales: salesValue, monthYear: monthYearLabel } }
+        payload: { 
+            salesData: { 
+                sales: salesValue, 
+                monthYear: monthYearLabel, 
+                orderIds: orderIds,
+                orderCount: currentPeriodOrders.length
+            } 
+        }
     });
     toast({
         title: "Sales Posted",
-        description: `${formatCurrency(salesValue)} for ${monthYearLabel} has been added to history.`,
+        description: `${formatCurrency(salesValue)} for the current period has been added to history.`,
     });
     setIsEditing(false);
   };
@@ -57,7 +62,7 @@ export function EditableMonthlySales() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">Monthly Sales</CardTitle>
+        <CardTitle className="text-sm font-medium">Current Period Sales</CardTitle>
         <div className="h-4 w-4 text-muted-foreground font-bold">₱</div>
       </CardHeader>
       <CardContent>
@@ -80,11 +85,11 @@ export function EditableMonthlySales() {
             autoFocus
             />
         <p className="text-xs text-muted-foreground">
-          Sales for {monthYearLabel}
+          Sales since last post
         </p>
       </CardContent>
       <CardFooter>
-        <Button className="w-full" onClick={handlePostToHistory}>
+        <Button className="w-full" onClick={handlePostToHistory} disabled={currentPeriodOrders.length === 0}>
             <History className="mr-2 h-4 w-4" />
             Post to Monthly Sales History
         </Button>

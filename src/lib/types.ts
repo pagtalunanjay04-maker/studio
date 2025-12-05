@@ -46,5 +46,7 @@ export type MonthlySale = {
   id: string;
   monthYear: string;
   sales: number;
+  orderCount: number;
+  orderIds: string[];
   postedAt: string;
 };

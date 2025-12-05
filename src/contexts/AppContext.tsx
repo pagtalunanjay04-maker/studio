@@ -27,7 +27,7 @@ type Action =
   | { type: 'ADMIN_LOGIN' }
   | { type: 'ADMIN_LOGOUT' }
   | { type: 'MARK_ORDER_SEEN'; payload: { orderId: string } }
-  | { type: 'POST_MONTHLY_SALES'; payload: { salesData: { sales: number; monthYear: string } } }
+  | { type: 'POST_MONTHLY_SALES'; payload: { salesData: { sales: number; monthYear: string; orderIds: string[]; orderCount: number; } } }
   | { type: 'DELETE_ORDER'; payload: { orderId: string } }
   | { type: 'DELETE_MONTHLY_SALE'; payload: { saleId: string } };
 
@@ -150,11 +150,13 @@ const appReducer = (state: AppState, action: Action): AppState => {
       return { ...state, isAdmin: false };
 
     case 'POST_MONTHLY_SALES': {
-      const { sales, monthYear } = action.payload.salesData;
+      const { sales, monthYear, orderIds, orderCount } = action.payload.salesData;
       const newHistoryEntry: MonthlySale = {
         id: `ms_${Date.now()}`,
-        monthYear: monthYear,
-        sales: sales,
+        monthYear,
+        sales,
+        orderIds,
+        orderCount,
         postedAt: new Date().toISOString(),
       };
       return {
