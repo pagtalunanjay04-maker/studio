@@ -8,7 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
-import { ShoppingCart } from 'lucide-react';
+import { Minus, Plus, ShoppingCart } from 'lucide-react';
+import { useState } from 'react';
+import { Input } from '../ui/input';
 
 type ProductCardProps = {
   product: Product;
@@ -17,6 +19,21 @@ type ProductCardProps = {
 export function ProductCard({ product }: ProductCardProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
+  const isPerKg = product.unit === 'kg';
+  const step = isPerKg ? 0.1 : 1;
+  const minQuantity = isPerKg ? 0.1 : 1;
+  
+  const [quantity, setQuantity] = useState(minQuantity);
+
+  const handleQuantityChange = (newQuantity: number) => {
+    if (newQuantity > product.stock) {
+      setQuantity(product.stock);
+    } else if (newQuantity < minQuantity) {
+      setQuantity(minQuantity);
+    } else {
+      setQuantity(newQuantity);
+    }
+  };
 
   const handleAddToCart = () => {
     if (product.stock <= 0) {
@@ -27,15 +44,12 @@ export function ProductCard({ product }: ProductCardProps) {
       });
       return;
     }
-    
-    // For per-piece items, add one. For per-kg, we let them adjust in cart.
-    const quantityToAdd = product.unit === 'piece' ? 1 : 0.1;
 
-    dispatch({ type: 'ADD_TO_CART', payload: { productId: product.id, quantity: quantityToAdd } });
+    dispatch({ type: 'ADD_TO_CART', payload: { productId: product.id, quantity } });
     
     toast({
       title: 'Item Added to Cart',
-      description: `${product.name} has been added to your order.`,
+      description: `${quantity} x ${product.name} has been added to your order.`,
       action: <ShoppingCart className="h-5 w-5 text-foreground" />,
     });
   };
@@ -63,13 +77,34 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
         {product.description && <p className="mt-2 text-sm text-muted-foreground">{product.description}</p>}
       </CardContent>
-      <CardFooter className="flex items-center justify-between p-4 pt-0">
-        <p className="text-xl font-bold text-primary">
-          {formatCurrency(product.price)}
-          <span className="text-sm font-normal text-muted-foreground">/{product.unit}</span>
-        </p>
-        <Button onClick={handleAddToCart} disabled={product.stock <= 0}>
-          Buy
+      <CardFooter className="flex flex-col items-stretch gap-4 p-4 pt-0">
+        <div className="flex items-center justify-between">
+            <p className="text-xl font-bold text-primary">
+            {formatCurrency(product.price)}
+            <span className="text-sm font-normal text-muted-foreground">/{product.unit}</span>
+            </p>
+            <div className="flex items-center gap-2">
+                <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
+                    <Minus size={16} />
+                </Button>
+                <Input
+                    type="number"
+                    value={isPerKg ? quantity.toFixed(1) : quantity}
+                    onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
+                    className="h-8 w-16 text-center"
+                    step={step}
+                    min={minQuantity}
+                    max={product.stock}
+                    disabled={product.stock <= 0}
+                />
+                <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
+                    <Plus size={16} />
+                </Button>
+            </div>
+        </div>
+        <Button onClick={handleAddToCart} disabled={product.stock <= 0} className="w-full">
+            <ShoppingCart className="mr-2 h-4 w-4" />
+            Add to Cart
         </Button>
       </CardFooter>
     </Card>
