@@ -20,27 +20,24 @@ import {
   History,
   Store,
   BarChart2,
-  Gift,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 import Link from 'next/link';
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const { orders, products } = useAppContext();
+  const { orders } = useAppContext();
 
   const newOrderCount = orders.filter(order => order.status === 'new').length;
-  
-  const outOfStockCount = products.filter(p => p.stock === 0).length;
-  const lowStockCount = products.filter(p => p.stock > 0 && p.stock < 10).length;
 
   const navItems = [
     { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/admin/orders', label: 'Order', icon: ClipboardList, badge: newOrderCount > 0 ? newOrderCount : undefined },
-    { href: '/admin/sales-history', label: 'Statistic', icon: BarChart2 },
-    { href: '/admin/inventory', label: 'Product', icon: Boxes },
-    { href: '/admin/pos', label: 'Stock', icon: Store },
-    { href: '/admin/walk-in-history', label: 'Offer', icon: Gift },
+    { href: '/admin/pos', label: 'POS', icon: Store },
+    { href: '/admin/inventory', label: 'Inventory', icon: Boxes },
+    { href: '/admin/orders', label: 'Orders', icon: ClipboardList, badge: newOrderCount > 0 ? newOrderCount : undefined },
+    { href: '/admin/sales-history', label: 'Sales History', icon: BarChart2 },
+    { href: '/admin/walk-in-history', label: 'Walk-in History', icon: History },
+    { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 
   return (
@@ -69,10 +66,10 @@ export function AdminSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border p-4 text-xs text-sidebar-foreground/60 space-y-2">
-        <Link href="#" className="hover:text-sidebar-foreground">Facebook</Link>
-        <Link href="#" className="hover:text-sidebar-foreground">Twitter</Link>
-        <Link href="#" className="hover:text-sidebar-foreground">Google</Link>
+      <SidebarFooter className="p-4">
+        <div className="rounded-full bg-sidebar-accent w-8 h-8 flex items-center justify-center text-sidebar-accent-foreground font-bold">
+            N
+        </div>
       </SidebarFooter>
     </Sidebar>
   );

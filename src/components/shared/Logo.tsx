@@ -9,6 +9,8 @@ type LogoProps = {
 };
 
 export function Logo({ className, isMobile = false, variant = 'header' }: LogoProps) {
+  const logoText = variant === 'sidebar' ? 'Gliding Hardware' : 'Hardware Hub';
+
   return (
     <Link href="/" className={cn("flex items-center gap-3 font-bold transition-transform active:scale-95", className)}>
       <div className={cn(
@@ -24,7 +26,7 @@ export function Logo({ className, isMobile = false, variant = 'header' }: LogoPr
             variant === 'sidebar' && "text-sidebar-foreground",
             variant === 'header' && "text-foreground"
         )}>
-            Hardware Hub
+            {logoText}
         </span>
       )}
     </Link>
