@@ -1,28 +1,151 @@
 rules_version = '2';
+
+/**
+ * Core Philosophy: This ruleset secures a hardware store e-commerce application.
+ * It enforces a strict user-ownership model for personal data like customer
+ * profiles and order history, while allowing public read access to the product
+ * catalog and general shop information. Writes are restricted to document owners
+ * or disabled where an admin role would be required but is not yet defined.
+ *
+ * Data Structure:
+ * - /products/{productId}: Publicly readable product catalog.
+ * - /shop_info/{shopInfoId}: Publicly readable store information.
+ * - /customers/{customerId}: Private customer profiles, accessible only by the owning user.
+ * - /users/{userId}/orders/{orderId}: Private order history for each user, nested
+ *   under their unique user ID to simplify ownership-based rules.
+ *
+ * Key Security Decisions:
+ * - Public Read, Admin Write: The /products and /shop_info collections are
+ *   readable by anyone, but writes are currently disabled for all clients.
+ *   These should be managed by a backend process or an admin role in the future.
+ * - Strict Ownership: All data under /customers/{customerId} and /users/{userId}
+ *   is strictly controlled. Only the authenticated user matching the {customerId}
+ *   or {userId} can read or write their own documents. User enumeration is blocked.
+ * - Blocked Collections: The /order_items collection is currently blocked from all
+ *   client access because its data model lacks a necessary 'customerId' field.
+ *   Without this field, it's impossible to securely determine which user owns
+ *   an order item, posing a significant security risk.
+ */
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Helper functions for concise and readable rules
     
-    // Allow public read access to products, but only admins can write.
-    match /products/{productId} {
-      allow read: if true;
-      allow write: if false; // Simplification: Handled by backend logic, for now.
-    }
-    
-    // Anyone can create an order. Only admins can read/update/delete.
-    match /orders/{orderId} {
-      allow create: if true;
-      allow read, update, delete: if false; // Simplification: For now, only backend logic will manage this.
-    }
-    
-    // Shop info is public, but only admins can change it.
-    match /shop/info {
-      allow read: if true;
-      allow write: if false; // Simplification
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Sales history is admin-only.
-    match /salesHistory/{saleId} {
-        allow read, write: if false; // Simplification
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Publicly readable product catalog. Writes are disabled pending
+     *              implementation of an admin role or backend management process.
+     * @path        /products/{productId}
+     * @allow       (get) Any user, including anonymous ones, can view a product.
+     * @deny        (create) Any authenticated user attempts to create a new product.
+     * @principle   Public Read with Owner-Only Writes. Since no owner field exists
+     *              on the Product entity, writes are securely disabled for all clients.
+     */
+    match /products/{productId} {
+      allow get, list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Product' entity is missing an 'ownerId' or 'adminId' field.
+      allow create, update, delete: if false; // TODO: Add admin validation once an admin role system is implemented.
+    }
+
+    /**
+     * @description Publicly readable information about the shop. Writes are disabled.
+     * @path        /shop_info/{shopInfoId}
+     * @allow       (get) Any user, signed-in or not, can read the shop's information.
+     * @deny        (update) Any user attempts to change the shop's location.
+     * @principle   Public Read with Admin-Only Writes. Writes are disabled for clients.
+     */
+    match /shop_info/{shopInfoId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // Admin-only operation.
+    }
+
+    /**
+     * @description A user's private customer profile. Only the owner can access or modify it.
+     * @path        /customers/{customerId}
+     * @allow       (create) A new user (auth.uid 'user123') creates their own profile at /customers/user123.
+     * @deny        (get) User 'user123' attempts to `get` the profile at /customers/user456.
+     * @principle   Enforces strict document ownership and self-creation. Prevents user enumeration.
+     */
+    match /customers/{customerId} {
+      allow get: if isOwner(customerId);
+      allow list: if false; // Prevents listing all customers.
+      allow create: if isOwner(customerId) && request.resource.data.id == customerId;
+      allow update: if isExistingOwner(customerId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(customerId);
+    }
+    
+    /**
+     * @description Container for user-specific subcollections (e.g., orders).
+     *              This path itself should not hold any documents.
+     * @path        /users/{userId}
+     * @allow       No direct operations are allowed on this path.
+     * @deny        (get) Any attempt to `get` or `create` a document at `/users/user123`.
+     * @principle   Path Security Container. Acts as a secured namespace for nested data.
+     */
+    match /users/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+
+      /**
+       * @description A user's private order history.
+       * @path        /users/{userId}/orders/{orderId}
+       * @allow       (get) User 'user123' can `get` their own order at /users/user123/orders/orderXYZ.
+       * @deny        (list) User 'user456' attempts to `list` orders at /users/user123/orders.
+       * @principle   Restricts access to a user's own data tree (Path-based Ownership).
+       */
+      match /orders/{orderId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.customerId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.customerId == resource.data.customerId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description **BLOCKED** - Stores individual items for an order. This entire collection is
+     *              denied client access due to a critical security flaw in the data model.
+     * @path        /order_items/{orderItemId}
+     * @allow       No client operations are permitted.
+     * @deny        (get) Any user attempts to `get`, `create`, or `delete` an order item.
+     * @principle   Security Default-Deny. This collection cannot be secured on a per-user
+     *              basis because the 'OrderItem' entity lacks a 'customerId' field for
+     *              ownership verification. All access is blocked to prevent data leaks.
+     */
+    match /order_items/{orderItemId} {
+      // CRITICAL: The 'OrderItem' entity is missing a 'customerId' field. Without it, these
+      // rules cannot securely determine which user owns this document. To prevent any user
+      // from reading any other user's order items, all client access is blocked.
+      // TODO: Add a 'customerId' field to your 'OrderItem' documents and update these rules.
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

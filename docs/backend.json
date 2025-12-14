@@ -23,17 +23,17 @@
           "description": "URL of the product image.",
           "format": "uri"
         },
-        "stock": {
-          "type": "number",
-          "description": "Current stock quantity of the product."
-        },
         "price": {
           "type": "number",
           "description": "Price of the product."
         },
-        "unit": {
+        "stock": {
+          "type": "number",
+          "description": "Current stock level of the product."
+        },
+        "saleUnit": {
           "type": "string",
-          "description": "Unit of sale (piece or kilo)."
+          "description": "Unit in which the product is sold (piece or kilo)."
         }
       },
       "required": [
@@ -41,9 +41,9 @@
         "name",
         "description",
         "imageUrl",
-        "stock",
         "price",
-        "unit"
+        "stock",
+        "saleUnit"
       ]
     },
     "Order": {
@@ -56,20 +56,9 @@
           "type": "string",
           "description": "Unique identifier for the order."
         },
-        "customerName": {
-            "type": "string"
-        },
-        "customerContact": {
-            "type": "string"
-        },
-        "customerLocation": {
-            "type": "string"
-        },
-        "items": {
-            "type": "array",
-            "items": {
-                "$ref": "#/entities/OrderItem"
-            }
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N Order)"
         },
         "orderDate": {
           "type": "string",
@@ -80,17 +69,25 @@
           "type": "number",
           "description": "Total amount of the order."
         },
-        "status": {
+        "deliveryAddress": {
           "type": "string",
-          "description": "Status of the order (e.g., new, seen)."
+          "description": "Delivery address for the order."
+        },
+        "orderItems": {
+          "type": "array",
+          "description": "List of order items in the order.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "id",
-        "customerName",
+        "customerId",
         "orderDate",
         "totalAmount",
-        "status"
+        "deliveryAddress",
+        "orderItems"
       ]
     },
     "OrderItem": {
@@ -99,87 +96,205 @@
       "type": "object",
       "description": "Represents an item within an order.",
       "properties": {
-        "productId": {
-          "type": "string"
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item."
         },
-        "name": {
-            "type": "string"
+        "orderId": {
+          "type": "string",
+          "description": "Reference to Order. (Relationship: Order 1:N OrderItem)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to Product. (Relationship: Product 1:N OrderItem)"
         },
         "quantity": {
           "type": "number",
           "description": "Quantity of the product in the order item."
         },
-        "price": {
+        "unitPrice": {
           "type": "number",
-          "description": "Price of the product at the time of the order."
-        },
-        "unit": {
-            "type": "string"
+          "description": "Price per unit of the product at the time of order."
         }
       },
       "required": [
+        "id",
+        "orderId",
         "productId",
-        "name",
         "quantity",
-        "price",
-        "unit"
+        "unitPrice"
+      ]
+    },
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
+      "type": "object",
+      "description": "Represents a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the customer."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the customer."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the customer."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the customer.",
+          "format": "email"
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Contact number of the customer."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the customer."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "contactNumber",
+        "address"
       ]
     },
     "ShopInfo": {
-        "title": "ShopInfo",
-        "type": "object",
-        "properties": {
-            "name": { "type": "string" },
-            "owner": { "type": "string" },
-            "location": { "type": "string" },
-            "contact": { "type": "string" }
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShopInfo",
+      "type": "object",
+      "description": "Represents the shop information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the shop info."
         },
-        "required": ["name", "owner", "location", "contact"]
-    },
-    "MonthlySale": {
-        "title": "MonthlySale",
-        "type": "object",
-        "properties": {
-            "id": { "type": "string" },
-            "monthYear": { "type": "string" },
-            "sales": { "type": "number" },
-            "postedAt": { "type": "string", "format": "date-time" }
+        "name": {
+          "type": "string",
+          "description": "Name of the shop."
         },
-        "required": ["id", "monthYear", "sales", "postedAt"]
+        "owner": {
+          "type": "string",
+          "description": "Name of the shop owner."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the shop."
+        },
+        "contact": {
+          "type": "string",
+          "description": "Contact information for the shop."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "owner",
+        "location",
+        "contact"
+      ]
     }
   },
   "auth": {
     "providers": [
+      "password",
       "anonymous"
     ]
   },
   "firestore": {
-    "collections": [
+    "structure": [
       {
-        "path": "/products",
-        "schema": "Product",
-        "description": "Stores all available products."
-      },
-      {
-        "path": "/orders",
-        "schema": "Order",
-        "description": "Stores all customer orders."
-      },
-      {
-        "path": "/shop",
-        "description": "Singleton document for shop info.",
-        "subcollections": [
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information. Allows admins to manage inventory.",
+          "params": [
             {
-                "path": "info",
-                "schema": "ShopInfo"
+              "name": "productId",
+              "description": "Unique identifier for the product."
             }
-        ]
+          ]
+        }
       },
       {
-        "path": "/salesHistory",
-        "schema": "MonthlySale",
-        "description": "Stores historical sales data."
+        "path": "/users/{userId}/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information for each user. Includes denormalized 'customerId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "orderId",
+              "description": "Unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/order_items/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores individual order items.",
+          "params": [
+            {
+              "name": "orderItemId",
+              "description": "Unique identifier for the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/customers/{customerId}",
+        "definition": {
+          "entityName": "Customer",
+          "schema": {
+            "$ref": "#/backend/entities/Customer"
+          },
+          "description": "Stores customer information.",
+          "params": [
+            {
+              "name": "customerId",
+              "description": "Unique identifier for the customer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/shop_info/{shopInfoId}",
+        "definition": {
+          "entityName": "ShopInfo",
+          "schema": {
+            "$ref": "#/backend/entities/ShopInfo"
+          },
+          "description": "Stores shop information.",
+          "params": [
+            {
+              "name": "shopInfoId",
+              "description": "Unique identifier for the shop info."
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Hardware Hub application's customer shopping experience and admin management functionalities while adhering to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity. \n\n**Authorization Independence:** The structure primarily uses path-based ownership (`/users/{userId}/orders/{orderId}`) to establish clear ownership, avoiding `get()` calls in security rules. Denormalization is implemented by including `customerId` in the `/orders/{orderId}` collection, enabling orders to be fetched by the support staff independent of the customer.\n\n**Structural Segregation:** The structure separates customer-specific data (orders under `/users/{userId}`) from general product information (`/products`). This segregation simplifies security rules as each collection has a distinct security posture. Customer information is stored under `/customers/{customerId}`.\n\n**Access Modeling:** Path-based ownership (`/users/{userId}/orders/{orderId}`) establishes a 1:N relationship between users and orders. The use of predictable schema helps maintain data clarity, while explicit state modelling can be introduced in the future if statuses for Order are needed.\n\n**QAPs Support:** Segregation into `/products` and `/users/{userId}/orders` supports secure `list` operations. Customers can only `list` orders under their own user ID, and the admin can `list` products for inventory management. Shop information is stored in a separate collection (`/shop_info/{shopInfoId}`) which allows easy retrieval and management.\n\nThe structure will facilitate simple, robust, and easily debuggable security rules following the principles outlined."
   }
 }
