@@ -18,6 +18,7 @@ import {
   ClipboardList,
   Settings,
   History,
+  Store,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 import Link from 'next/link';
@@ -33,6 +34,7 @@ export function AdminSidebar() {
 
   const navItems = [
     { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin/pos', label: 'POS', icon: Store },
     { 
       href: '/admin/inventory', 
       label: 'Inventory', 

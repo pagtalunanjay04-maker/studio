@@ -1,10 +1,9 @@
 'use client';
 
 import { createContext, useReducer, ReactNode, Dispatch, use, useEffect } from 'react';
-import type { Product, CartItem, Order, ShopInfo, MonthlySale } from '@/lib/types';
+import type { Product, CartItem, Order, ShopInfo, MonthlySale, PosCartItem } from '@/lib/types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { DEFAULT_PRODUCTS, DEFAULT_SHOP_INFO } from '@/lib/data';
-import { useUser } from '@/firebase';
 
 type AppState = {
   products: Product[];
@@ -14,6 +13,7 @@ type AppState = {
   monthlySalesHistory: MonthlySale[];
   isAdmin: boolean;
   myOrderIds: string[];
+  posCart: PosCartItem[];
 };
 
 type Action =
@@ -34,7 +34,12 @@ type Action =
   | { type: 'POST_MONTHLY_SALES'; payload: { salesData: { sales: number; monthYear: string; orderIds: string[]; orderCount: number; } } }
   | { type: 'DELETE_ORDER'; payload: { orderId: string } }
   | { type: 'DELETE_MONTHLY_SALE'; payload: { saleId: string } }
-  | { type: 'MARK_APPROVALS_SEEN'; payload: { userId: string } };
+  | { type: 'MARK_APPROVALS_SEEN'; payload: { userId: string } }
+  | { type: 'ADD_TO_POS_CART'; payload: { product: Product; quantity: number } }
+  | { type: 'UPDATE_POS_CART_QUANTITY'; payload: { productId: string; quantity: number } }
+  | { type: 'REMOVE_FROM_POS_CART'; payload: string }
+  | { type: 'CLEAR_POS_CART' }
+  | { type: 'PROCESS_POS_SALE'; payload: { items: PosCartItem[]; total: number } };
 
 const initialState: AppState = {
   products: [],
@@ -44,6 +49,7 @@ const initialState: AppState = {
   monthlySalesHistory: [],
   isAdmin: false,
   myOrderIds: [],
+  posCart: [],
 };
 
 const appReducer = (state: AppState, action: Action): AppState => {
@@ -262,6 +268,98 @@ const appReducer = (state: AppState, action: Action): AppState => {
       };
     }
 
+    // POS Actions
+    case 'ADD_TO_POS_CART': {
+      const { product, quantity } = action.payload;
+      const existingItem = state.posCart.find(item => item.productId === product.id);
+
+      if (existingItem) {
+        const newQuantity = existingItem.quantity + quantity;
+        return {
+          ...state,
+          posCart: state.posCart.map(item =>
+            item.productId === product.id
+              ? { ...item, quantity: Math.min(newQuantity, product.stock) }
+              : item
+          ),
+        };
+      }
+      const newItem: PosCartItem = {
+        productId: product.id,
+        quantity: Math.min(quantity, product.stock),
+        name: product.name,
+        price: product.price,
+        unit: product.unit,
+        stock: product.stock,
+      };
+      return { ...state, posCart: [...state.posCart, newItem] };
+    }
+
+    case 'UPDATE_POS_CART_QUANTITY': {
+      const { productId, quantity } = action.payload;
+      const itemToUpdate = state.posCart.find(item => item.productId === productId);
+      if (!itemToUpdate) return state;
+
+      if (quantity <= 0) {
+        return {
+          ...state,
+          posCart: state.posCart.filter(item => item.productId !== productId),
+        };
+      }
+      return {
+        ...state,
+        posCart: state.posCart.map(item =>
+          item.productId === productId ? { ...item, quantity: Math.min(quantity, item.stock) } : item
+        ),
+      };
+    }
+
+    case 'REMOVE_FROM_POS_CART':
+      return {
+        ...state,
+        posCart: state.posCart.filter(item => item.productId !== action.payload),
+      };
+
+    case 'CLEAR_POS_CART':
+      return { ...state, posCart: [] };
+
+    case 'PROCESS_POS_SALE': {
+      const { items, total } = action.payload;
+      const newProducts = state.products.map(p => {
+        const itemInSale = items.find(item => item.productId === p.id);
+        if (itemInSale) {
+          return { ...p, stock: p.stock - itemInSale.quantity };
+        }
+        return p;
+      });
+
+      const newOrder: Order = {
+        id: `pos_${Date.now()}`,
+        customerId: 'walk-in',
+        customerName: 'Walk-in Customer',
+        customerContact: 'N/A',
+        customerLocation: 'In-Store',
+        items: items.map(i => ({
+          productId: i.productId,
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+          unit: i.unit,
+        })),
+        total,
+        date: new Date().toISOString(),
+        status: 'approved',
+        isApprovalSeen: true,
+      };
+
+      return {
+        ...state,
+        products: newProducts,
+        orders: [newOrder, ...state.orders],
+        posCart: [],
+      };
+    }
+
     default:
       return state;
   }
@@ -281,6 +379,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [monthlySalesHistory, setMonthlySalesHistory] = useLocalStorage<MonthlySale[]>('monthlySalesHistory', []);
   const [isAdmin, setIsAdmin] = useLocalStorage<boolean>('isAdmin', false);
   const [myOrderIds, setMyOrderIds] = useLocalStorage<string[]>('myOrderIds', []);
+  const [posCart, setPosCart] = useLocalStorage<PosCartItem[]>('posCart', []);
+
 
   const sortedOrders = orders.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const sortedSalesHistory = monthlySalesHistory.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
@@ -294,6 +394,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     monthlySalesHistory: sortedSalesHistory,
     isAdmin,
     myOrderIds,
+    posCart,
   });
   
   useEffect(() => {
@@ -323,6 +424,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMyOrderIds(state.myOrderIds);
   }, [state.myOrderIds, setMyOrderIds]);
+
+  useEffect(() => {
+    setPosCart(state.posCart);
+  }, [state.posCart, setPosCart]);
 
 
   return (

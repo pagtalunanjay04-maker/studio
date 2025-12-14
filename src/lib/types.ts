@@ -54,3 +54,12 @@ export type MonthlySale = {
   orderIds: string[];
   postedAt: string;
 };
+
+export type PosCartItem = {
+  productId: string;
+  quantity: number;
+  name: string;
+  price: number;
+  unit: Unit;
+  stock: number;
+};
