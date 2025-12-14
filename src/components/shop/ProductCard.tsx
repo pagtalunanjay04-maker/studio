@@ -134,7 +134,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <AlertDialogHeader>
                 <AlertDialogTitle>Authentication Required</AlertDialogTitle>
                 <AlertDialogDescription>
-                    You must log in or sign up to add items to your cart.
+                    You need to sign up and log in to manage your orders and cart.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
