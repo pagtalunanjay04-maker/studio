@@ -21,7 +21,7 @@ import { useAppContext } from '@/contexts/AppContext';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Eye } from 'lucide-react';
+import { ArrowLeft, Eye, MapPin } from 'lucide-react';
 import { Order } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -98,27 +98,39 @@ export default function WalkInHistoryPage() {
       <Dialog open={isViewModalOpen} onOpenChange={setViewModalOpen}>
           <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                  <DialogTitle>Order Items for #{selectedOrder?.id.split('_')[1]}</DialogTitle>
+                  <DialogTitle>Order Details for #{selectedOrder?.id.split('_')[1]}</DialogTitle>
                   <DialogDescription>
-                      A detailed list of all items included in this transaction.
+                      Customer: <span className="font-medium">{selectedOrder?.customerName}</span> ({selectedOrder?.customerContact})
                   </DialogDescription>
               </DialogHeader>
-              <ScrollArea className="max-h-[60vh] pr-6">
-                  <div className="space-y-4 py-4">
-                      {selectedOrder?.items.map(item => (
-                          <div key={item.productId} className="text-sm">
-                            <div className="flex justify-between items-center">
-                                <p className="font-semibold">{item.name}</p>
-                                <p className="font-medium text-foreground">{formatCurrency(item.price * item.quantity)}</p>
-                            </div>
-                            <div className="flex justify-between items-center text-muted-foreground">
-                                <p>{item.quantity} {item.unit} x {formatCurrency(item.price)}</p>
-                            </div>
-                            <Separator className="mt-2" />
-                          </div>
-                      ))}
+              <div className="py-4 space-y-4">
+                  <div className="text-sm text-muted-foreground flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    <span>{selectedOrder?.customerLocation}</span>
                   </div>
-              </ScrollArea>
+                  <Separator />
+                  <p className="font-medium text-sm">Items Purchased</p>
+                  <ScrollArea className="max-h-[40vh] pr-6">
+                      <div className="space-y-4">
+                          {selectedOrder?.items.map(item => (
+                              <div key={item.productId} className="text-sm">
+                                <div className="flex justify-between items-center">
+                                    <p className="font-semibold">{item.name}</p>
+                                    <p className="font-medium text-foreground">{formatCurrency(item.price * item.quantity)}</p>
+                                </div>
+                                <div className="flex justify-between items-center text-muted-foreground">
+                                    <p>{item.quantity} {item.unit} x {formatCurrency(item.price)}</p>
+                                </div>
+                                <Separator className="mt-2" />
+                              </div>
+                          ))}
+                      </div>
+                  </ScrollArea>
+                  <div className="flex justify-between items-center font-bold pt-2 border-t">
+                    <p>Total</p>
+                    <p>{formatCurrency(selectedOrder?.total || 0)}</p>
+                  </div>
+              </div>
           </DialogContent>
       </Dialog>
     </>
