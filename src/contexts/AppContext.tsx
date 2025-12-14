@@ -21,7 +21,7 @@ type Action =
   | { type: 'REMOVE_FROM_CART'; payload: string }
   | { type: 'CLEAR_CART' }
   | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status'> } }
-  | { type: 'APPROVE_ORDER'; payload: { orderId: string } }
+  | { type: 'APPROVE_ORDER'; payload: { orderId: string; deliveryDate: string } }
   | { type: 'CANCEL_ORDER'; payload: { orderId: string } }
   | { type: 'ADD_PRODUCT'; payload: { product: Product } }
   | { type: 'UPDATE_PRODUCT'; payload: { product: Product } }
@@ -111,7 +111,8 @@ const appReducer = (state: AppState, action: Action): AppState => {
     }
     
     case 'APPROVE_ORDER': {
-        const orderToApprove = state.orders.find(o => o.id === action.payload.orderId);
+        const { orderId, deliveryDate } = action.payload;
+        const orderToApprove = state.orders.find(o => o.id === orderId);
         if (!orderToApprove || orderToApprove.status !== 'new') return state;
 
         const newProducts = state.products.map(p => {
@@ -123,7 +124,7 @@ const appReducer = (state: AppState, action: Action): AppState => {
         });
         
         const updatedOrders = state.orders.map(o =>
-            o.id === action.payload.orderId ? { ...o, status: 'approved' as const } : o
+            o.id === orderId ? { ...o, status: 'approved' as const, deliveryDate } : o
         );
 
         return {
@@ -204,25 +205,23 @@ const appReducer = (state: AppState, action: Action): AppState => {
     }
     
     case 'DELETE_ORDER': {
-      // Find the order to be deleted
       const orderToDelete = state.orders.find(o => o.id === action.payload.orderId);
       if (!orderToDelete) return state;
 
-      // If the order was approved, its stock deduction must be reverted
       let newProducts = state.products;
       if (orderToDelete.status === 'approved') {
         newProducts = state.products.map(p => {
           const itemInOrder = orderToDelete.items.find(item => item.productId === p.id);
           if (itemInOrder) {
-            // Add the stock back
             return { ...p, stock: p.stock + itemInOrder.quantity };
           }
           return p;
         });
       }
-
-      // Filter out the deleted order
-      const updatedOrders = state.orders.filter(o => o.id !== action.payload.orderId);
+      
+      const updatedOrders = state.orders.map(o => 
+        o.id === action.payload.orderId ? { ...o, status: 'archived-deleted' } : o
+      );
       
       return {
         ...state,

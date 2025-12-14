@@ -33,6 +33,7 @@ export type Order = {
   total: number;
   date: string;
   status: 'new' | 'approved' | 'seen' | 'archived' | 'archived-deleted' | 'cancelled';
+  deliveryDate?: string;
 };
 
 export type ShopInfo = {

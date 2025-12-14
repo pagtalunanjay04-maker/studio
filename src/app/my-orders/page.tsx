@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle } from 'lucide-react';
+import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +23,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { ShopHeader } from '@/components/shop/ShopHeader';
 import { Cart } from '@/components/shop/Cart';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const getStatusVariant = (status: Order['status']) => {
     switch (status) {
@@ -91,6 +92,15 @@ export default function MyOrdersPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
+                  {order.status === 'approved' && order.deliveryDate && (
+                    <Alert className="mb-4 bg-green-50 border-green-200 text-green-900 dark:bg-green-950 dark:border-green-900 dark:text-green-200 [&>svg]:text-green-600 dark:[&>svg]:text-green-400">
+                      <Truck className="h-4 w-4" />
+                      <AlertTitle className="font-bold text-green-950 dark:text-green-100">Order Approved!</AlertTitle>
+                      <AlertDescription>
+                        Your order is being prepared for delivery on {new Date(order.deliveryDate).toLocaleDateString()}.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                   <div className="space-y-4">
                     {order.items.map(item => (
                       <div key={item.productId} className="flex justify-between items-center text-sm">
