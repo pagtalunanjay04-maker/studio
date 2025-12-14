@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    serverComponentsExternalPackages: ['firebase', 'genkit'],
+    reactCompiler: false,
+  },
 };
 
 export default nextConfig;

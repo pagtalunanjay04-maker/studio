@@ -1,22 +1,12 @@
 'use client';
 
-import { useState, useEffect, useContext } from 'react';
-import { useRouter } from 'next/navigation';
-import { AppContext } from '@/contexts/AppContext';
+import { useState } from 'react';
 import { ShopHeader } from '@/components/shop/ShopHeader';
 import { ProductGrid } from '@/components/shop/ProductGrid';
 import { Cart } from '@/components/shop/Cart';
 
-export default function HomePage() {
+export default function ShopPage() {
   const [isCartOpen, setCartOpen] = useState(false);
-  const router = useRouter();
-  const context = useContext(AppContext);
-
-  useEffect(() => {
-    if (context?.isAdmin) {
-      router.push('/admin/dashboard');
-    }
-  }, [context?.isAdmin, router]);
 
   return (
     <div className="min-h-screen bg-background">
