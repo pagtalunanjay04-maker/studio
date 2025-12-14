@@ -575,10 +575,17 @@ const SidebarMenuButton = React.forwardRef<
             {isActive && (
               <div
                 data-sidebar="menu-active-indicator"
-                className="absolute left-0 top-1/2 h-full w-[3px] -translate-y-1/2 rounded-full bg-sidebar-primary-foreground transition-all group-data-[collapsible=icon]:left-auto group-data-[collapsible=icon]:right-1.5"
+                className={cn(
+                  'absolute top-1/2 h-full -translate-y-1/2 rounded-md transition-all',
+                  'group-data-[collapsible=icon]:left-1.5 group-data-[collapsible=icon]:top-1/2 group-data-[collapsible=icon]:h-5 group-data-[collapsible=icon]:w-5',
+                  'left-1 w-[calc(100%-8px)] bg-sidebar-primary/10',
+                  'data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground'
+                )}
               />
             )}
-            {children}
+            <div className="relative flex items-center gap-3">
+              {children}
+            </div>
         </>
       </Comp>
     )
