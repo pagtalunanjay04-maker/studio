@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck } from 'lucide-react';
+import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck, BellRing } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,6 +43,24 @@ const getStatusVariant = (status: Order['status']) => {
     }
 }
 
+const getStatusDisplay = (order: Order) => {
+    if (order.status === 'approved' && !order.isApprovalSeen) {
+        return (
+            <div className='flex items-center gap-2'>
+                <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                <div className='relative flex items-center'>
+                    <BellRing className="h-5 w-5 text-primary" />
+                    <span className="absolute top-0 right-0 flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                    </span>
+                </div>
+            </div>
+        )
+    }
+    return <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+}
+
 export default function MyOrdersPage() {
   const { orders, myOrderIds, dispatch } = useAppContext();
   const [isClient, setIsClient] = useState(false);
@@ -51,7 +69,9 @@ export default function MyOrdersPage() {
 
   useEffect(() => {
     setIsClient(true);
-  }, []);
+    // When the user views this page, mark any new approvals as seen.
+    dispatch({ type: 'MARK_APPROVALS_SEEN' });
+  }, [dispatch]);
 
   const myOrders = isClient ? orders.filter(o => myOrderIds.includes(o.id)) : [];
 
@@ -88,7 +108,7 @@ export default function MyOrdersPage() {
                         <CardTitle>Order #{order.id.split('_')[1]}</CardTitle>
                         <CardDescription>Placed on {new Date(order.date).toLocaleString()}</CardDescription>
                     </div>
-                    <Badge variant={getStatusVariant(order.status)} className="w-fit">{order.status}</Badge>
+                    <div className="w-fit">{getStatusDisplay(order)}</div>
                   </div>
                 </CardHeader>
                 <CardContent>

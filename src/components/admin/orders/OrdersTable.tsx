@@ -35,7 +35,7 @@ import type { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Eye, MoreHorizontal, Trash2, CheckCircle } from 'lucide-react';
+import { Eye, MoreHorizontal, Trash2, CheckCircle, PackageCheck } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -160,7 +160,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                           </DropdownMenuItem>
                           {order.status === 'new' && (
                               <DropdownMenuItem onClick={() => handleOpenApproveDialog(order)}>
-                                  <CheckCircle className="mr-2 h-4 w-4 text-green-600" /> Approve Order
+                                  <PackageCheck className="mr-2 h-4 w-4 text-green-600" /> Approve Order
                               </DropdownMenuItem>
                           )}
                           <DropdownMenuSeparator />

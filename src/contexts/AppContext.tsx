@@ -20,7 +20,7 @@ type Action =
   | { type: 'UPDATE_CART_QUANTITY'; payload: { productId:string; quantity: number } }
   | { type: 'REMOVE_FROM_CART'; payload: string }
   | { type: 'CLEAR_CART' }
-  | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status'> } }
+  | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status' | 'isApprovalSeen'> } }
   | { type: 'APPROVE_ORDER'; payload: { orderId: string; deliveryDate: string; deliveryMessage?: string; } }
   | { type: 'CANCEL_ORDER'; payload: { orderId: string } }
   | { type: 'ADD_PRODUCT'; payload: { product: Product } }
@@ -32,7 +32,8 @@ type Action =
   | { type: 'MARK_ORDER_SEEN'; payload: { orderId: string } }
   | { type: 'POST_MONTHLY_SALES'; payload: { salesData: { sales: number; monthYear: string; orderIds: string[]; orderCount: number; } } }
   | { type: 'DELETE_ORDER'; payload: { orderId: string } }
-  | { type: 'DELETE_MONTHLY_SALE'; payload: { saleId: string } };
+  | { type: 'DELETE_MONTHLY_SALE'; payload: { saleId: string } }
+  | { type: 'MARK_APPROVALS_SEEN' };
 
 const initialState: AppState = {
   products: [],
@@ -98,6 +99,7 @@ const appReducer = (state: AppState, action: Action): AppState => {
         id: `order_${Date.now()}`,
         date: new Date().toISOString(),
         status: 'new',
+        isApprovalSeen: false,
       };
       
       // Stock is no longer deducted on order placement
@@ -124,7 +126,7 @@ const appReducer = (state: AppState, action: Action): AppState => {
         });
         
         const updatedOrders = state.orders.map(o =>
-            o.id === orderId ? { ...o, status: 'approved' as const, deliveryDate, deliveryMessage } : o
+            o.id === orderId ? { ...o, status: 'approved' as const, deliveryDate, deliveryMessage, isApprovalSeen: false } : o
         );
 
         return {
@@ -153,6 +155,16 @@ const appReducer = (state: AppState, action: Action): AppState => {
           o.id === action.payload.orderId && o.status === 'new' ? { ...o, status: 'seen' } : o
         ),
       };
+
+    case 'MARK_APPROVALS_SEEN': {
+        const myOrders = new Set(state.myOrderIds);
+        return {
+            ...state,
+            orders: state.orders.map(o => 
+                myOrders.has(o.id) && o.status === 'approved' ? { ...o, isApprovalSeen: true } : o
+            ),
+        };
+    }
 
     case 'ADD_PRODUCT':
       return {

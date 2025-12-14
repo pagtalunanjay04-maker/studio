@@ -13,7 +13,7 @@ type ShopHeaderProps = {
 };
 
 export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
-  const { shopInfo, cart } = useAppContext();
+  const { shopInfo, cart, orders, myOrderIds } = useAppContext();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -21,6 +21,12 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   }, []);
   
   const cartItemCount = isClient ? cart.reduce((sum, item) => sum + 1, 0) : 0;
+  
+  const hasNewApproval = isClient && orders.some(o => 
+    myOrderIds.includes(o.id) && 
+    o.status === 'approved' && 
+    !o.isApprovalSeen
+  );
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
@@ -51,8 +57,9 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
         </div>
 
         <div className="flex items-center gap-2">
-           <Button variant="outline" asChild>
+           <Button variant="outline" asChild className="relative">
             <Link href="/my-orders">
+              {hasNewApproval && <span className="absolute -top-1 -right-1 flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span></span>}
               <Package className="h-4 w-4" />
               <span className="ml-2 hidden sm:inline">My Orders</span>
             </Link>
