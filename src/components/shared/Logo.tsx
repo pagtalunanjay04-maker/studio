@@ -22,7 +22,7 @@ export function Logo({ className, isMobile = false, variant = 'sidebar' }: LogoP
         <span className={cn(
             "font-headline",
             variant === 'sidebar' && "text-sidebar-foreground",
-            variant === 'header' && "text-primary dark:text-primary-foreground"
+            variant === 'header' && "text-foreground"
         )}>
             Gliding Hardware
         </span>
