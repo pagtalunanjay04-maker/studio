@@ -19,19 +19,19 @@ export function LiveClock() {
   const fullDate = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="flex flex-col justify-center rounded-lg bg-card p-4 shadow-sm">
+    <div className="flex flex-col justify-center rounded-lg bg-card/70 backdrop-blur-sm border border-white/10 p-4 shadow-sm text-white">
       <div className="flex items-center gap-2 text-2xl font-semibold">
-        <Clock size={20} className="text-muted-foreground" />
+        <Clock size={20} className="text-white/80" />
         <span>{time}</span>
       </div>
-      <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="mt-1 flex items-center justify-between text-xs text-white/60">
         <div className="flex items-center gap-2">
             <CalendarIcon size={14} />
             <span>{day}, {fullDate}</span>
         </div>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-6 w-6">
+            <Button variant="ghost" size="icon" className="h-6 w-6 text-white/80 hover:bg-white/10 hover:text-white">
               <Eye size={16} />
               <span className="sr-only">View Calendar</span>
             </Button>

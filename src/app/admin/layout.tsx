@@ -88,11 +88,17 @@ export default function AdminLayout({
 
   return (
     <AuthGuard>
+      <div 
+        className="fixed inset-0 z-[-1] bg-cover bg-center bg-fixed" 
+        style={{ backgroundImage: 'url(/admin-bg.jpg)' }}
+      >
+        <div className="absolute inset-0 bg-black/50" />
+      </div>
       <SidebarProvider>
         <AdminSidebar />
-        <SidebarInset>
-          <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-            <SidebarTrigger variant="outline" size="icon">
+        <SidebarInset className="bg-transparent">
+          <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-white/10 bg-black/20 px-4 backdrop-blur-sm sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+            <SidebarTrigger variant="outline" size="icon" className="border-white/20 text-white hover:bg-white/10 hover:text-white">
               <PanelLeft className="h-5 w-5" />
               <span className="sr-only">Toggle Menu</span>
             </SidebarTrigger>
@@ -100,7 +106,7 @@ export default function AdminLayout({
               <ThemeToggle />
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" size="icon">
+                  <Button variant="outline" size="icon" className="border-white/20 text-white hover:bg-white/10 hover:text-white">
                     <LogOut className="h-5 w-5" />
                     <span className="sr-only">Logout</span>
                   </Button>

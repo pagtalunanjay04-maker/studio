@@ -14,7 +14,7 @@ export function StockAlerts() {
   const hasAlerts = outOfStockItems.length > 0 || lowStockItems.length > 0;
 
   return (
-    <div className="space-y-4 rounded-lg bg-card p-4 shadow-sm">
+    <div className="space-y-4 rounded-lg bg-card/70 backdrop-blur-sm border border-white/10 text-white p-4 shadow-sm">
       <div className='flex items-center gap-2'>
         <AlertTriangle className="h-6 w-6 text-primary" />
         <h3 className="text-lg font-semibold font-headline">Stock Status</h3>
@@ -23,9 +23,9 @@ export function StockAlerts() {
       {hasAlerts ? (
         <div className="grid gap-4 md:grid-cols-2">
             {outOfStockItems.length > 0 && (
-                <Alert className="bg-red-50 border border-red-200 text-red-900 dark:bg-red-950 dark:border-red-900 dark:text-red-200 [&>svg]:text-red-600 dark:[&>svg]:text-red-400">
-                <AlertTitle className="font-bold text-red-950 dark:text-red-100">Out of Stock</AlertTitle>
-                <AlertDescription>
+                <Alert className="bg-red-500/20 border border-red-500/30 text-white">
+                <AlertTitle className="font-bold text-red-100">Out of Stock</AlertTitle>
+                <AlertDescription className="text-red-200">
                     <ul className="list-disc pl-5 mt-2 text-sm">
                     {outOfStockItems.map(item => (
                         <li key={item.id}>{item.name}</li>
@@ -35,9 +35,9 @@ export function StockAlerts() {
                 </Alert>
             )}
             {lowStockItems.length > 0 && (
-                <Alert className="bg-yellow-50 border border-yellow-200 text-yellow-900 dark:bg-yellow-950 dark:border-yellow-900 dark:text-yellow-200 [&>svg]:text-yellow-600 dark:[&>svg]:text-yellow-400">
-                <AlertTitle className="font-bold text-yellow-950 dark:text-yellow-100">Low Stock</AlertTitle>
-                <AlertDescription>
+                <Alert className="bg-yellow-500/20 border border-yellow-500/30 text-white">
+                <AlertTitle className="font-bold text-yellow-100">Low Stock</AlertTitle>
+                <AlertDescription className="text-yellow-200">
                      <ul className="list-disc pl-5 mt-2 text-sm">
                     {lowStockItems.map(item => (
                         <li key={item.id}>{item.name} (Stock: {item.stock})</li>
@@ -48,7 +48,7 @@ export function StockAlerts() {
             )}
         </div>
       ) : (
-        <div className="text-center text-sm text-muted-foreground py-4">
+        <div className="text-center text-sm text-white/70 py-4">
           <p>All product stock levels are healthy.</p>
         </div>
       )}

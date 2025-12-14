@@ -20,24 +20,24 @@ export function DashboardClient() {
   }, []);
   
   // Filter for orders that are not yet archived into a sales history report
-  const currentPeriodOrders = orders.filter(order => order.status === 'new' || order.status === 'seen' || order.status === 'approved');
+  const currentPeriodOrders = orders.filter(order => order.status !== 'archived' && order.status !== 'archived-deleted');
 
   const totalProducts = products.length;
 
   if (!isClient) {
     return (
         <div className="p-4 md:p-6 lg:p-8">
-            <Skeleton className="h-10 w-64 mb-6" />
+            <Skeleton className="h-10 w-64 mb-6 bg-white/10" />
             <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                <Skeleton className="h-44 w-full" />
-                <Skeleton className="h-44 w-full" />
-                <Skeleton className="h-44 w-full" />
-                <Skeleton className="h-44 w-full" />
+                <Skeleton className="h-44 w-full bg-white/10" />
+                <Skeleton className="h-44 w-full bg-white/10" />
+                <Skeleton className="h-44 w-full bg-white/10" />
+                <Skeleton className="h-44 w-full bg-white/10" />
             </div>
              <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-3 space-y-6">
-                    <Skeleton className="h-48 w-full" />
-                    <Skeleton className="h-96 w-full" />
+                    <Skeleton className="h-48 w-full bg-white/10" />
+                    <Skeleton className="h-96 w-full bg-white/10" />
                 </div>
             </div>
         </div>
@@ -46,7 +46,7 @@ export function DashboardClient() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-6">
-      <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
+      <h1 className="text-3xl font-bold font-headline text-white shadow-black [text-shadow:0_1px_2px_var(--tw-shadow-color)]">Dashboard</h1>
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <EditableMonthlySales currentPeriodOrders={currentPeriodOrders} />
         <MetricCard
