@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type PropsWithChildren } from 'react';
+import { useEffect, useState, type PropsWithChildren, ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAppContext } from '@/contexts/AppContext';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
@@ -33,7 +33,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
 
 
-function AuthGuard({ children }: PropsWithChildren) {
+function AuthGuard({ children }: { children: ReactNode }) {
   const { isAdmin } = useAppContext();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
