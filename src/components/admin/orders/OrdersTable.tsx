@@ -157,7 +157,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                           <DropdownMenuItem onClick={() => onViewOrder(order)}>
                             <Eye className="mr-2 h-4 w-4" /> View Details
                           </DropdownMenuItem>
-                          {order.status === 'new' && (
+                          {(order.status === 'new' || order.status === 'seen') && (
                             <DropdownMenuItem onClick={() => handleOpenApproveDialog(order)}>
                               <CheckCircle className="mr-2 h-4 w-4" /> Approve
                             </DropdownMenuItem>
