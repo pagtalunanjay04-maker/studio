@@ -1,13 +1,14 @@
 'use client';
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { HardHat } from 'lucide-react';
+import { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/navigation';
-import { useContext, useEffect } from 'react';
 import { AppContext } from '@/contexts/AppContext';
+import { ShopHeader } from '@/components/shop/ShopHeader';
+import { ProductGrid } from '@/components/shop/ProductGrid';
+import { Cart } from '@/components/shop/Cart';
 
-export default function Home() {
+export default function HomePage() {
+  const [isCartOpen, setCartOpen] = useState(false);
   const router = useRouter();
   const context = useContext(AppContext);
 
@@ -18,23 +19,12 @@ export default function Home() {
   }, [context?.isAdmin, router]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
-      <div className="flex flex-col items-center text-center">
-        <div className="mb-8 flex items-center justify-center rounded-full bg-primary p-6 text-primary-foreground">
-          <HardHat className="h-16 w-16" />
-        </div>
-        <h1 className="font-headline text-5xl font-bold text-primary md:text-7xl">
-          Hardware Hub
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          Your one-stop solution for hardware sales and management.
-        </p>
-      </div>
-      <div className="mt-12">
-        <Button asChild size="lg" className="font-bold">
-          <Link href="/shop">Proceed for Buyers</Link>
-        </Button>
-      </div>
-    </main>
+    <div className="min-h-screen bg-background">
+      <ShopHeader onCartOpen={() => setCartOpen(true)} />
+      <main>
+        <ProductGrid />
+      </main>
+      <Cart isOpen={isCartOpen} onOpenChange={setCartOpen} />
+    </div>
   );
 }
