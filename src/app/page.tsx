@@ -19,7 +19,7 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-8">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 left-4">
         <Button asChild variant="outline">
           <Link href="/admin/login">Admin Login</Link>
         </Button>
