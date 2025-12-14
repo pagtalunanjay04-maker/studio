@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    --background: 220 10% 96%;
+    --background: 0 0% 100%;
     --foreground: 224 71.4% 4.1%;
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 24 9.8% 10%;
+    --primary: 220 92% 50%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 220 14.3% 95.9%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 220 14.3% 95.9%;
@@ -22,10 +22,10 @@
     --destructive-foreground: 0 0% 98%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 38 92% 50%;
+    --ring: 220 92% 50%;
     --radius: 0.75rem;
 
-    --chart-1: 38 92% 50%;
+    --chart-1: 220 92% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
@@ -33,23 +33,23 @@
     
     --sidebar-background: 220 13% 18%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 38 92% 50%;
-    --sidebar-primary-foreground: 24 9.8% 10%;
+    --sidebar-primary: 220 92% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 13% 28%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 220 13% 28%;
-    --sidebar-ring: 38 92% 60%;
+    --sidebar-ring: 220 92% 60%;
   }
 
   .dark {
-    --background: 220 13% 18%;
+    --background: 220 13% 10%;
     --foreground: 210 40% 98%;
-    --card: 220 13% 23%;
+    --card: 220 13% 15%;
     --card-foreground: 210 40% 98%;
-    --popover: 220 13% 18%;
+    --popover: 220 13% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 24 9.8% 10%;
+    --primary: 220 92% 60%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 23.5%;
@@ -58,11 +58,11 @@
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 27.5%;
-    --input: 217.2 32.6% 27.5%;
-    --ring: 38 92% 50%;
+    --border: 217.2 32.6% 22.5%;
+    --input: 217.2 32.6% 22.5%;
+    --ring: 220 92% 60%;
 
-    --chart-1: 38 92% 50%;
+    --chart-1: 220 92% 60%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
@@ -70,12 +70,12 @@
 
     --sidebar-background: 220 13% 18%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 38 92% 50%;
-    --sidebar-primary-foreground: 24 9.8% 10%;
+    --sidebar-primary: 220 92% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 13% 28%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 220 13% 28%;
-    --sidebar-ring: 38 92% 60%;
+    --sidebar-ring: 220 92% 60%;
   }
 }
 
@@ -92,40 +92,5 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
-  }
-   .animate-in {
-    animation-name: enter;
-    animation-duration: 0.5s;
-    animation-fill-mode: both;
-    animation-timing-function: ease-out;
-  }
-
-  .animate-out {
-    animation-name: exit;
-    animation-duration: 0.3s;
-    animation-fill-mode: both;
-    animation-timing-function: ease-in;
-  }
-
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(0.5rem);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes exit {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(0.5rem);
-    }
   }
 }

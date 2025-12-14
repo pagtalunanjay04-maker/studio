@@ -115,7 +115,7 @@ export default function MyOrdersPage() {
   return (
     <div className="min-h-screen bg-background">
       <ShopHeader onCartOpen={() => setCartOpen(true)} />
-      <main className="container mx-auto p-4 md:p-8 animate-in">
+      <main className="container mx-auto p-4 md:p-8">
         <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold font-headline">My Orders</h1>
             <Button asChild variant="outline">
@@ -128,8 +128,8 @@ export default function MyOrdersPage() {
 
         {myOrders.length > 0 ? (
           <div className="space-y-6">
-            {myOrders.map((order, i) => (
-              <Card key={order.id} className="animate-in" style={{ "--index": i } as React.CSSProperties}>
+            {myOrders.map(order => (
+              <Card key={order.id}>
                 <CardHeader>
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
                     <div className='mb-2 sm:mb-0'>
