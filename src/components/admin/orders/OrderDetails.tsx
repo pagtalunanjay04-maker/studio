@@ -50,7 +50,7 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
 
   const handlePrint = useReactToPrint({
     content: () => receiptRef.current,
-    documentTitle: `Receipt-Order-${order?.id}`,
+    documentTitle: `Receipt-Order-${order?.id.split('_')[1]}`,
   });
 
   const handleOpenApproveDialog = () => {
@@ -86,7 +86,7 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
     if (!order || !declineReason) {
         toast({
             title: 'Decline Reason Required',
-            description: 'Please provide a reason for declining the order.',
+            description: 'Please provide a reason for declining this order.',
             variant: 'destructive'
         });
         return;
@@ -106,49 +106,53 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
   return (
     <>
       <Sheet open={isOpen} onOpenChange={onOpenChange}>
-        <SheetContent className="sm:max-w-lg">
-          <div ref={receiptRef} className="print:p-4 print:text-black">
-            <SheetHeader className="text-left">
-              <SheetTitle className="font-headline text-2xl print:text-3xl">Order #{order.id.split('_')[1]}</SheetTitle>
-              <SheetDescription className="print:hidden">
-                Details for order placed on {new Date(order.date).toLocaleString()}.
-              </SheetDescription>
-              <div className="print:block hidden text-center my-4">
-                  <h2 className="font-bold text-xl">{shopInfo.name}</h2>
-                  <p>{shopInfo.location} | {shopInfo.contact}</p>
-                  <p>Date: {new Date(order.date).toLocaleString()}</p>
-              </div>
-            </SheetHeader>
-            <Separator className="my-4" />
-            <ScrollArea className="h-[calc(100vh-250px)] pr-4 print:h-auto">
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-semibold">Customer Details</h4>
-                  <p className="text-sm text-muted-foreground print:text-black">Name: {order.customerName}</p>
-                  <p className="text-sm text-muted-foreground print:text-black">Contact: {order.customerContact}</p>
-                  <p className="text-sm text-muted-foreground print:text-black">Location: {order.customerLocation}</p>
-                </div>
-                <Separator />
-                <div>
-                  <h4 className="font-semibold">Order Items</h4>
-                  <ul className="space-y-2 mt-2">
-                    {order.items.map(item => (
-                      <li key={item.productId} className="flex justify-between items-center text-sm">
+        <SheetContent className="sm:max-w-lg flex flex-col">
+          <div className="flex-grow">
+            <ScrollArea className="h-full pr-6">
+                <div ref={receiptRef} className="print:p-4 print:text-black">
+                    <SheetHeader className="text-left">
+                    <SheetTitle className="font-headline text-2xl print:text-3xl">Order #{order.id.split('_')[1]}</SheetTitle>
+                    <SheetDescription>
+                        Details for order placed on {new Date(order.date).toLocaleString()}.
+                    </SheetDescription>
+                    <div className="print:block hidden text-center my-4">
+                        <h2 className="font-bold text-xl">{shopInfo.name}</h2>
+                        <p className="text-sm">{shopInfo.location}</p>
+                        <p className="text-sm">{shopInfo.contact}</p>
+                        <p className="text-xs mt-2">Date: {new Date(order.date).toLocaleString()}</p>
+                    </div>
+                    </SheetHeader>
+                    <Separator className="my-4" />
+                
+                    <div className="space-y-4">
                         <div>
-                          <p className="font-medium print:text-black">{item.name}</p>
-                          <p className="text-muted-foreground print:text-black">{item.quantity} {item.unit} x {formatCurrency(item.price)}</p>
+                        <h4 className="font-semibold">Customer Details</h4>
+                        <p className="text-sm text-muted-foreground print:text-black">Name: {order.customerName}</p>
+                        <p className="text-sm text-muted-foreground print:text-black">Contact: {order.customerContact}</p>
+                        <p className="text-sm text-muted-foreground print:text-black">Location: {order.customerLocation}</p>
                         </div>
-                        <p className="font-medium print:text-black">{formatCurrency(item.price * item.quantity)}</p>
-                      </li>
-                    ))}
-                  </ul>
+                        <Separator />
+                        <div>
+                        <h4 className="font-semibold">Order Items</h4>
+                        <ul className="space-y-2 mt-2">
+                            {order.items.map(item => (
+                            <li key={item.productId} className="flex justify-between items-center text-sm">
+                                <div>
+                                <p className="font-medium print:text-black">{item.name}</p>
+                                <p className="text-muted-foreground print:text-black">{item.quantity} {item.unit} x {formatCurrency(item.price)}</p>
+                                </div>
+                                <p className="font-medium print:text-black">{formatCurrency(item.price * item.quantity)}</p>
+                            </li>
+                            ))}
+                        </ul>
+                        </div>
+                        <Separator />
+                        <div className="flex justify-between items-center font-bold text-lg">
+                        <h4>Total</h4>
+                        <p>{formatCurrency(order.total)}</p>
+                        </div>
+                    </div>
                 </div>
-                <Separator />
-                <div className="flex justify-between items-center font-bold text-lg">
-                  <h4>Total</h4>
-                  <p>{formatCurrency(order.total)}</p>
-                </div>
-              </div>
             </ScrollArea>
           </div>
           <SheetFooter className="mt-auto print:hidden pt-4 flex-col sm:flex-col sm:space-x-0 gap-2">
