@@ -1,0 +1,153 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useAppContext } from '@/contexts/AppContext';
+import { Order } from '@/lib/types';
+import { formatCurrency } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { ShopHeader } from '@/components/shop/ShopHeader';
+import { Cart } from '@/components/shop/Cart';
+
+const getStatusVariant = (status: Order['status']) => {
+    switch (status) {
+        case 'new':
+            return 'secondary';
+        case 'approved':
+            return 'default';
+        case 'seen':
+            return 'secondary';
+        case 'cancelled':
+            return 'destructive';
+        case 'archived':
+        case 'archived-deleted':
+            return 'outline';
+        default:
+            return 'default';
+    }
+}
+
+export default function MyOrdersPage() {
+  const { orders, myOrderIds, dispatch } = useAppContext();
+  const [isClient, setIsClient] = useState(false);
+  const [isCartOpen, setCartOpen] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const myOrders = isClient ? orders.filter(o => myOrderIds.includes(o.id)) : [];
+
+  const handleCancelOrder = (orderId: string) => {
+    dispatch({ type: 'CANCEL_ORDER', payload: { orderId } });
+    toast({
+      title: 'Order Cancelled',
+      description: `Your order #${orderId.split('_')[1]} has been successfully cancelled.`,
+      variant: 'destructive',
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <ShopHeader onCartOpen={() => setCartOpen(true)} />
+      <main className="container mx-auto p-4 md:p-8">
+        <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl font-bold font-headline">My Orders</h1>
+            <Button asChild variant="outline">
+            <Link href="/shop">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Shop
+            </Link>
+            </Button>
+        </div>
+
+        {myOrders.length > 0 ? (
+          <div className="space-y-6">
+            {myOrders.map(order => (
+              <Card key={order.id}>
+                <CardHeader>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                    <div className='mb-2 sm:mb-0'>
+                        <CardTitle>Order #{order.id.split('_')[1]}</CardTitle>
+                        <CardDescription>Placed on {new Date(order.date).toLocaleString()}</CardDescription>
+                    </div>
+                    <Badge variant={getStatusVariant(order.status)} className="w-fit">{order.status}</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {order.items.map(item => (
+                      <div key={item.productId} className="flex justify-between items-center text-sm">
+                        <div>
+                          <p className="font-medium">{item.name}</p>
+                          <p className="text-muted-foreground">{item.quantity} {item.unit} x {formatCurrency(item.price)}</p>
+                        </div>
+                        <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 pt-4 border-t flex justify-between font-bold">
+                    <span>Total</span>
+                    <span>{formatCurrency(order.total)}</span>
+                  </div>
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  {order.status === 'new' && (
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive">
+                                <XCircle className="mr-2 h-4 w-4" />
+                                Cancel Order
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                This action cannot be undone. This will permanently cancel your order.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Keep Order</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleCancelOrder(order.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                    Yes, Cancel It
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 rounded-lg border-2 border-dashed">
+            <ShoppingBag className="mx-auto h-12 w-12 text-muted-foreground" />
+            <h2 className="mt-4 text-xl font-semibold">You haven't placed any orders yet.</h2>
+            <p className="text-muted-foreground mt-2">Start shopping to see your orders here.</p>
+            <Button asChild className="mt-6">
+              <Link href="/shop">Start Shopping</Link>
+            </Button>
+          </div>
+        )}
+      </main>
+      <Cart isOpen={isCartOpen} onOpenChange={setCartOpen} />
+    </div>
+  );
+}

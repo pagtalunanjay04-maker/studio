@@ -48,6 +48,8 @@ const getStatusVariant = (status: Order['status']) => {
             return 'secondary';
         case 'approved':
             return 'default';
+        case 'cancelled':
+            return 'destructive'
         case 'archived':
         case 'archived-deleted':
             return 'outline';
@@ -77,6 +79,8 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
     });
   };
 
+  const visibleOrders = orders.filter(o => o.status !== 'cancelled');
+
   return (
     <div className="rounded-lg border">
       <Table>
@@ -91,8 +95,8 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {orders.length > 0 ? (
-            orders.map(order => (
+          {visibleOrders.length > 0 ? (
+            visibleOrders.map(order => (
               <TableRow
                 key={order.id}
                 className={cn(order.status === 'new' && 'bg-accent/50 hover:bg-accent/60')}
@@ -138,7 +142,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                         <AlertDialogDescription>
                           This action cannot be undone. This will permanently delete the order
-                          from customer "{order.customerName}".
+                          from customer "{order.customerName}". If the order was approved, stock will be replenished.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

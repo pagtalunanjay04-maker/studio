@@ -12,6 +12,7 @@ type AppState = {
   shopInfo: ShopInfo;
   monthlySalesHistory: MonthlySale[];
   isAdmin: boolean;
+  myOrderIds: string[];
 };
 
 type Action =
@@ -21,6 +22,7 @@ type Action =
   | { type: 'CLEAR_CART' }
   | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status'> } }
   | { type: 'APPROVE_ORDER'; payload: { orderId: string } }
+  | { type: 'CANCEL_ORDER'; payload: { orderId: string } }
   | { type: 'ADD_PRODUCT'; payload: { product: Product } }
   | { type: 'UPDATE_PRODUCT'; payload: { product: Product } }
   | { type: 'DELETE_PRODUCT'; payload: { productId: string } }
@@ -39,6 +41,7 @@ const initialState: AppState = {
   shopInfo: DEFAULT_SHOP_INFO,
   monthlySalesHistory: [],
   isAdmin: false,
+  myOrderIds: [],
 };
 
 const appReducer = (state: AppState, action: Action): AppState => {
@@ -103,12 +106,13 @@ const appReducer = (state: AppState, action: Action): AppState => {
         ...state,
         orders: [newOrder, ...state.orders],
         cart: [],
+        myOrderIds: [newOrder.id, ...state.myOrderIds],
       };
     }
     
     case 'APPROVE_ORDER': {
         const orderToApprove = state.orders.find(o => o.id === action.payload.orderId);
-        if (!orderToApprove) return state;
+        if (!orderToApprove || orderToApprove.status !== 'new') return state;
 
         const newProducts = state.products.map(p => {
             const itemInOrder = orderToApprove.items.find(item => item.productId === p.id);
@@ -129,11 +133,23 @@ const appReducer = (state: AppState, action: Action): AppState => {
         };
     }
     
+    case 'CANCEL_ORDER': {
+      const orderToCancel = state.orders.find(o => o.id === action.payload.orderId);
+      // Only new orders can be cancelled by the user.
+      if (!orderToCancel || orderToCancel.status !== 'new') {
+        return state;
+      }
+      return {
+        ...state,
+        orders: state.orders.map(o => o.id === action.payload.orderId ? { ...o, status: 'cancelled' } : o),
+      };
+    }
+    
     case 'MARK_ORDER_SEEN':
       return {
         ...state,
         orders: state.orders.map(o =>
-          o.id === action.payload.orderId && o.status !== 'approved' ? { ...o, status: 'seen' } : o
+          o.id === action.payload.orderId && o.status === 'new' ? { ...o, status: 'seen' } : o
         ),
       };
 
@@ -187,11 +203,33 @@ const appReducer = (state: AppState, action: Action): AppState => {
       };
     }
     
-    case 'DELETE_ORDER':
+    case 'DELETE_ORDER': {
+      // Find the order to be deleted
+      const orderToDelete = state.orders.find(o => o.id === action.payload.orderId);
+      if (!orderToDelete) return state;
+
+      // If the order was approved, its stock deduction must be reverted
+      let newProducts = state.products;
+      if (orderToDelete.status === 'approved') {
+        newProducts = state.products.map(p => {
+          const itemInOrder = orderToDelete.items.find(item => item.productId === p.id);
+          if (itemInOrder) {
+            // Add the stock back
+            return { ...p, stock: p.stock + itemInOrder.quantity };
+          }
+          return p;
+        });
+      }
+
+      // Filter out the deleted order
+      const updatedOrders = state.orders.filter(o => o.id !== action.payload.orderId);
+      
       return {
         ...state,
-        orders: state.orders.filter(o => o.id !== action.payload.orderId),
+        products: newProducts,
+        orders: updatedOrders,
       };
+    }
 
     case 'DELETE_MONTHLY_SALE': {
       const saleToDelete = state.monthlySalesHistory.find(s => s.id === action.payload.saleId);
@@ -228,6 +266,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [shopInfo, setShopInfo] = useLocalStorage<ShopInfo>('shopInfo', DEFAULT_SHOP_INFO);
   const [monthlySalesHistory, setMonthlySalesHistory] = useLocalStorage<MonthlySale[]>('monthlySalesHistory', []);
   const [isAdmin, setIsAdmin] = useLocalStorage<boolean>('isAdmin', false);
+  const [myOrderIds, setMyOrderIds] = useLocalStorage<string[]>('myOrderIds', []);
 
   const sortedOrders = orders.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const sortedSalesHistory = monthlySalesHistory.sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
@@ -240,6 +279,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     shopInfo,
     monthlySalesHistory: sortedSalesHistory,
     isAdmin,
+    myOrderIds,
   });
   
   useEffect(() => {
@@ -265,6 +305,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setIsAdmin(state.isAdmin);
   }, [state.isAdmin, setIsAdmin]);
+
+  useEffect(() => {
+    setMyOrderIds(state.myOrderIds);
+  }, [state.myOrderIds, setMyOrderIds]);
+
 
   return (
     <AppContext.Provider value={{ ...state, dispatch }}>

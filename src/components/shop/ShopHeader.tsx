@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Package } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +51,12 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
         </div>
 
         <div className="flex items-center gap-2">
+           <Button variant="outline" asChild>
+            <Link href="/my-orders">
+              <Package className="h-4 w-4" />
+              <span className="ml-2 hidden sm:inline">My Orders</span>
+            </Link>
+          </Button>
           <Button variant="outline" onClick={onCartOpen} className="relative">
             <ShoppingCart className="h-4 w-4" />
             <span className="ml-2 hidden sm:inline">Your Cart</span>
