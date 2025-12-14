@@ -20,7 +20,7 @@ export function DashboardClient() {
   }, []);
   
   // Filter for orders that are not yet archived into a sales history report
-  const currentPeriodOrders = orders.filter(order => order.status === 'new' || order.status === 'seen');
+  const currentPeriodOrders = orders.filter(order => order.status === 'new' || order.status === 'seen' || order.status === 'approved');
 
   const totalProducts = products.length;
 
