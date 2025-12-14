@@ -20,22 +20,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import type { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Eye, MoreHorizontal, Trash2, CheckCircle, PackageCheck } from 'lucide-react';
+import { Eye, MoreHorizontal, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,7 +35,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
-import { Textarea } from '@/components/ui/textarea';
 
 type OrdersTableProps = {
   orders: Order[];
@@ -73,35 +62,6 @@ const getStatusVariant = (status: Order['status']) => {
 export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
-  const [isApproveDialogOpen, setApproveDialogOpen] = useState(false);
-  const [orderToApprove, setOrderToApprove] = useState<Order | null>(null);
-  const [deliveryDate, setDeliveryDate] = useState('');
-  const [deliveryMessage, setDeliveryMessage] = useState('');
-
-  const handleOpenApproveDialog = (order: Order) => {
-    setOrderToApprove(order);
-    setDeliveryDate('');
-    setDeliveryMessage('');
-    setApproveDialogOpen(true);
-  };
-
-  const handleApprove = () => {
-    if (!orderToApprove || !deliveryDate) {
-        toast({
-            title: 'Delivery Date Required',
-            description: 'Please enter a delivery date to approve the order.',
-            variant: 'destructive'
-        });
-        return;
-    }
-    dispatch({ type: 'APPROVE_ORDER', payload: { orderId: orderToApprove.id, deliveryDate, deliveryMessage } });
-    toast({
-        title: 'Order Approved',
-        description: `Order #${orderToApprove.id.split('_')[1]} has been approved and stock has been updated.`,
-    });
-    setApproveDialogOpen(false);
-    setOrderToApprove(null);
-  };
 
   const handleDelete = (orderId: string) => {
     dispatch({ type: 'DELETE_ORDER', payload: { orderId } });
@@ -157,16 +117,6 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                           <DropdownMenuItem onClick={() => onViewOrder(order)}>
                             <Eye className="mr-2 h-4 w-4" /> View Details
                           </DropdownMenuItem>
-                          {(order.status === 'new' || order.status === 'seen') && (
-                            <DropdownMenuItem onClick={() => handleOpenApproveDialog(order)}>
-                              <CheckCircle className="mr-2 h-4 w-4" /> Approve
-                            </DropdownMenuItem>
-                          )}
-                          {order.status === 'approved' && (
-                             <DropdownMenuItem disabled>
-                              <PackageCheck className="mr-2 h-4 w-4" /> Already Approved
-                            </DropdownMenuItem>
-                          )}
                           <DropdownMenuSeparator />
                           <AlertDialogTrigger asChild>
                              <DropdownMenuItem className="text-destructive focus:text-destructive">
@@ -201,47 +151,6 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
           </TableBody>
         </Table>
       </div>
-
-      <Dialog open={isApproveDialogOpen} onOpenChange={setApproveDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-                <DialogTitle>Approve Order</DialogTitle>
-                <DialogDescription>
-                    Enter the estimated delivery date and an optional message for the customer.
-                </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="delivery-date" className="text-right">
-                        Delivery Date
-                    </Label>
-                    <Input
-                        id="delivery-date"
-                        type="date"
-                        value={deliveryDate}
-                        onChange={(e) => setDeliveryDate(e.target.value)}
-                        className="col-span-3"
-                    />
-                </div>
-                 <div className="grid grid-cols-4 items-start gap-4">
-                    <Label htmlFor="delivery-message" className="text-right pt-2">
-                        Message
-                    </Label>
-                    <Textarea
-                        id="delivery-message"
-                        placeholder="e.g., Your items are packed and ready."
-                        value={deliveryMessage}
-                        onChange={(e) => setDeliveryMessage(e.target.value)}
-                        className="col-span-3"
-                    />
-                </div>
-            </div>
-            <DialogFooter>
-                <Button type="button" variant="secondary" onClick={() => setApproveDialogOpen(false)}>Cancel</Button>
-                <Button type="button" onClick={handleApprove}>Approve</Button>
-            </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
