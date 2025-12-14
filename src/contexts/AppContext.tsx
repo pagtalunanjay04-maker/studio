@@ -39,7 +39,7 @@ type Action =
   | { type: 'UPDATE_POS_CART_QUANTITY'; payload: { productId: string; quantity: number } }
   | { type: 'REMOVE_FROM_POS_CART'; payload: string }
   | { type: 'CLEAR_POS_CART' }
-  | { type: 'PROCESS_POS_SALE'; payload: { items: PosCartItem[]; total: number } };
+  | { type: 'PROCESS_POS_SALE'; payload: { items: PosCartItem[]; total: number; customerName: string; customerContact: string; customerLocation: string;} };
 
 const initialState: AppState = {
   products: [],
@@ -324,7 +324,7 @@ const appReducer = (state: AppState, action: Action): AppState => {
       return { ...state, posCart: [] };
 
     case 'PROCESS_POS_SALE': {
-      const { items, total } = action.payload;
+      const { items, total, customerName, customerContact, customerLocation } = action.payload;
       const newProducts = state.products.map(p => {
         const itemInSale = items.find(item => item.productId === p.id);
         if (itemInSale) {
@@ -336,9 +336,9 @@ const appReducer = (state: AppState, action: Action): AppState => {
       const newOrder: Order = {
         id: `pos_${Date.now()}`,
         customerId: 'walk-in',
-        customerName: 'Walk-in Customer',
-        customerContact: 'N/A',
-        customerLocation: 'In-Store',
+        customerName: customerName,
+        customerContact: customerContact,
+        customerLocation: customerLocation,
         items: items.map(i => ({
           productId: i.productId,
           name: i.name,
