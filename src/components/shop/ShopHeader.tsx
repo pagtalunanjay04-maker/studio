@@ -58,15 +58,12 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
       <div className="container mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" asChild className="shrink-0">
-            <Link href="/">
-              <ArrowLeft />
-              <span className="sr-only">Back to Home</span>
-            </Link>
-          </Button>
           <div className="hidden md:block">
             <Logo variant="header"/>
           </div>
+          <Button asChild variant="outline">
+              <Link href="/admin/login">Admin Login</Link>
+          </Button>
         </div>
 
         <div className="flex-1 min-w-0 hidden md:flex md:justify-center">
@@ -109,7 +106,6 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline">
-                    <UserIcon className="mr-2 h-4 w-4" />
                     <span className="hidden sm:inline">Your Account</span>
                     <ChevronDown className="ml-2 h-4 w-4" />
                   </Button>
