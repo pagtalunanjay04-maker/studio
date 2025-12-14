@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { ChevronDown } from 'lucide-react';
 
 
 type ShopHeaderProps = {
@@ -36,7 +37,7 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   
   const cartItemCount = isClient ? cart.reduce((sum, item) => sum + 1, 0) : 0;
   
-  const hasNewApproval = isClient && orders.some(o => 
+  const hasNewApproval = isClient && user && orders.some(o => 
     myOrderIds.includes(o.id) && 
     o.status === 'approved' && 
     !o.isApprovalSeen
@@ -107,22 +108,20 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
            {user ? (
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
-                     <Avatar>
-                        <AvatarImage src={user.photoURL || undefined} alt={user.displayName || 'User'} />
-                        <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
-                    </Avatar>
+                  <Button variant="outline">
+                    <UserIcon className="mr-2 h-4 w-4" />
+                    <span className="hidden sm:inline">Your Account</span>
+                    <ChevronDown className="ml-2 h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>{user.displayName || 'My Account'}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild><Link href="/my-orders">My Orders</Link></DropdownMenuItem>
-                  <DropdownMenuItem disabled>Settings</DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/my-orders" className="w-full justify-between"><span>My Orders</span><Package /></Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
+                  <DropdownMenuItem onClick={handleLogout} className="w-full justify-between">
                     <span>Log out</span>
+                    <LogOut />
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
