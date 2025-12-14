@@ -21,7 +21,8 @@ type RecentOrdersTableProps = {
 };
 
 export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
-  const recentOrders = orders.slice(0, 5);
+  const visibleOrders = orders.filter(order => order.status !== 'archived-deleted');
+  const recentOrders = visibleOrders.slice(0, 5);
 
   return (
     <Card>
@@ -70,7 +71,7 @@ export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
           </TableBody>
         </Table>
       </CardContent>
-       {orders.length > 5 && (
+       {visibleOrders.length > 5 && (
         <CardFooter className="justify-end">
           <Button asChild variant="ghost" size="sm">
             <Link href="/admin/orders">
