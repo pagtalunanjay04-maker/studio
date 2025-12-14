@@ -23,6 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { cn } from '@/lib/utils';
 
 type ProductCardProps = {
   product: Product;
@@ -75,27 +76,28 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <>
-    <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lg">
+    <Card className="group flex h-full flex-col overflow-hidden transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-1">
       <CardHeader className="p-0">
-        <div className="relative h-48 w-full">
+        <div className="relative h-48 w-full overflow-hidden">
           <Image
             src={product.imageUrl}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
             data-ai-hint={product.imageHint}
           />
+           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
         </div>
       </CardHeader>
       <CardContent className="flex-grow p-4">
         <div className="flex items-start justify-between gap-2">
             <CardTitle className="font-headline text-lg">{product.name}</CardTitle>
-            <Badge variant={product.stock > 0 ? 'secondary' : 'destructive'}>
+            <Badge variant={product.stock > 0 ? 'secondary' : 'destructive'} className={cn(product.stock > 0 && "border-green-500/50 bg-green-100 text-green-900 dark:bg-green-900/20 dark:text-green-200")}>
                 {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
             </Badge>
         </div>
-        {product.description && <p className="mt-2 text-sm text-muted-foreground">{product.description}</p>}
+        {product.description && <p className="mt-2 text-sm text-muted-foreground text-balance">{product.description}</p>}
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-4 p-4 pt-0">
         <div className="flex items-center justify-between">
@@ -104,7 +106,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <span className="text-sm font-normal text-muted-foreground">/{product.unit}</span>
             </p>
             <div className="flex items-center gap-2">
-                <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
+                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
                     <Minus size={16} />
                 </Button>
                 <Input
@@ -117,12 +119,12 @@ export function ProductCard({ product }: ProductCardProps) {
                     max={product.stock}
                     disabled={product.stock <= 0}
                 />
-                <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
+                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
                     <Plus size={16} />
                 </Button>
             </div>
         </div>
-        <Button onClick={handleAddToCart} disabled={product.stock <= 0} className="w-full">
+        <Button onClick={handleAddToCart} disabled={product.stock <= 0} className="w-full transition-transform active:scale-95">
             <ShoppingCart className="mr-2 h-4 w-4" />
             Add to Cart
         </Button>

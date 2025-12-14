@@ -10,9 +10,9 @@ type LogoProps = {
 
 export function Logo({ className, isMobile = false, variant = 'sidebar' }: LogoProps) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2 text-lg font-bold", className)}>
+    <Link href="/" className={cn("flex items-center gap-3 text-lg font-bold transition-transform active:scale-95", className)}>
       <div className={cn(
-          "rounded-md p-2",
+          "rounded-lg p-2 transition-all",
           variant === 'sidebar' && "bg-sidebar-primary text-sidebar-primary-foreground",
           variant === 'header' && "bg-primary text-primary-foreground"
       )}>
@@ -20,7 +20,7 @@ export function Logo({ className, isMobile = false, variant = 'sidebar' }: LogoP
       </div>
       {!isMobile && (
         <span className={cn(
-            "font-headline",
+            "font-headline text-xl",
             variant === 'sidebar' && "text-sidebar-foreground",
             variant === 'header' && "text-foreground"
         )}>

@@ -42,7 +42,7 @@ export function AdminSidebar() {
       icon: Boxes, 
       indicators: (
         <div className='flex items-center gap-1.5'>
-          {outOfStockCount > 0 && <div className="h-2.5 w-2.5 rounded-full bg-red-500" title={`${outOfStockCount} item(s) out of stock`}></div>}
+          {outOfStockCount > 0 && <div className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" title={`${outOfStockCount} item(s) out of stock`}></div>}
           {lowStockCount > 0 && <div className="h-2.5 w-2.5 rounded-full bg-orange-400" title={`${lowStockCount} item(s) on low stock`}></div>}
         </div>
       )

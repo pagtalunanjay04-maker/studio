@@ -45,8 +45,8 @@ export function DashboardClient() {
   }
 
   return (
-    <div className="p-4 md:p-6 lg:p-8">
-      <h1 className="text-3xl font-bold font-headline mb-6">Dashboard</h1>
+    <div className="p-4 md:p-6 lg:p-8 space-y-6">
+      <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <EditableMonthlySales currentPeriodOrders={currentPeriodOrders} />
         <MetricCard
@@ -63,7 +63,7 @@ export function DashboardClient() {
         />
         <LiveClock />
       </div>
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-3 space-y-6">
           <StockAlerts />
           <RecentOrdersTable orders={orders} />

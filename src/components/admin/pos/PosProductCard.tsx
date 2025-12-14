@@ -51,15 +51,15 @@ export function PosProductCard({ product }: PosProductCardProps) {
 
   return (
     <Card 
-      className="flex flex-col overflow-hidden transition-shadow hover:shadow-md h-full"
+      className="group flex h-full flex-col overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-0.5"
     >
       <CardHeader className="p-0">
-        <div className="relative aspect-video w-full">
+        <div className="relative aspect-square w-full overflow-hidden">
           <Image
             src={product.imageUrl}
             alt={product.name}
             fill
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
             data-ai-hint={product.imageHint}
           />
            {product.stock === 0 && (
@@ -67,41 +67,43 @@ export function PosProductCard({ product }: PosProductCardProps) {
                     <span className="text-white font-bold text-lg tracking-wider">OUT OF STOCK</span>
                 </div>
             )}
+            <div className="absolute bottom-0 w-full bg-gradient-to-t from-black/60 to-transparent p-2">
+                <p className="font-semibold leading-tight text-white shadow-black [text-shadow:0_1px_3px_var(--tw-shadow-color)]">{product.name}</p>
+                <p className="text-xs text-white/80">{product.stock} in stock</p>
+            </div>
         </div>
       </CardHeader>
       <CardContent className="p-3 flex-grow">
-        <p className="font-semibold leading-tight">{product.name}</p>
-        <p className="text-xs text-muted-foreground">{product.stock} in stock</p>
+         <p className="font-bold text-lg text-primary">
+            {formatCurrency(product.price)}
+            <span className="text-sm font-normal text-muted-foreground">/{product.unit}</span>
+         </p>
       </CardContent>
       <CardFooter className="p-3 pt-0 flex flex-col items-stretch gap-3">
         <div className="flex justify-between items-center">
-            <p className="font-bold text-primary">
-            {formatCurrency(product.price)}
-            <span className="text-sm font-normal text-muted-foreground">/{product.unit}</span>
-            </p>
             <div className="flex items-center gap-1.5">
-                <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
+                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
                     <Minus size={14} />
                 </Button>
                 <Input
                     type="number"
                     value={isPerKg ? quantity.toFixed(1) : quantity}
                     onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
-                    className="h-7 w-14 text-center"
+                    className="h-8 w-16 text-center"
                     step={step}
                     min={minQuantity}
                     max={product.stock}
                     disabled={product.stock <= 0}
                 />
-                <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
+                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
                     <Plus size={14} />
                 </Button>
             </div>
+            <Button onClick={handleAddToCart} disabled={product.stock <= 0} size="sm" className="transition-transform active:scale-95">
+                <ShoppingCart className="mr-2 h-4 w-4" />
+                Add to Sale
+            </Button>
         </div>
-         <Button onClick={handleAddToCart} disabled={product.stock <= 0} size="sm">
-            <ShoppingCart className="mr-2 h-4 w-4" />
-            Add to Sale
-        </Button>
       </CardFooter>
     </Card>
   );

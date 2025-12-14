@@ -22,13 +22,13 @@ export function ProductGrid() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-8 flex justify-center">
+      <div className="mb-10 flex justify-center">
         <div className="relative w-full max-w-lg">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search for hardware..."
-            className="w-full rounded-full bg-card py-6 pl-12 pr-4 text-lg"
+            placeholder="Search for hardware, tools, and more..."
+            className="w-full rounded-full border-2 bg-card py-6 pl-12 pr-4 text-lg shadow-lg focus-visible:ring-primary focus-visible:ring-offset-4"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -38,12 +38,12 @@ export function ProductGrid() {
       {!isClient ? (
          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => (
-                <div key={index} className="space-y-2">
+                <div key={index} className="space-y-4 rounded-lg bg-card p-4">
                     <Skeleton className="h-48 w-full" />
                     <Skeleton className="h-6 w-3/4" />
                     <Skeleton className="h-4 w-1/2" />
-                    <div className="flex justify-between">
-                        <Skeleton className="h-6 w-1/4" />
+                    <div className="flex justify-between pt-2">
+                        <Skeleton className="h-8 w-1/4" />
                         <Skeleton className="h-10 w-1/3" />
                     </div>
                 </div>
@@ -57,7 +57,7 @@ export function ProductGrid() {
         </div>
       ) : (
         <div className="text-center py-16">
-          <h2 className="text-2xl font-bold">No Products Found</h2>
+          <h2 className="text-2xl font-bold font-headline">No Products Found</h2>
           <p className="text-muted-foreground mt-2">Try adjusting your search term.</p>
         </div>
       )}
