@@ -60,10 +60,10 @@ export function EditableMonthlySales({ currentPeriodOrders }: EditableMonthlySal
   }
 
   return (
-    <Card className="bg-card/70 backdrop-blur-sm border-white/10 text-white">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-white/80">Current Period Sales</CardTitle>
-        <div className="h-4 w-4 text-white/60 font-bold">₱</div>
+        <CardTitle className="text-sm font-medium">Current Period Sales</CardTitle>
+        <div className="h-4 w-4 text-muted-foreground font-bold">₱</div>
       </CardHeader>
       <CardContent>
         <div 
@@ -84,7 +84,7 @@ export function EditableMonthlySales({ currentPeriodOrders }: EditableMonthlySal
             className={cn("text-2xl font-bold h-auto p-0 border-0 focus-visible:ring-0 bg-transparent", !isEditing && "hidden")}
             autoFocus
             />
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-muted-foreground">
           Sales since last post
         </p>
       </CardContent>
