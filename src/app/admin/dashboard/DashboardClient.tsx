@@ -19,8 +19,8 @@ export function DashboardClient() {
     setIsClient(true);
   }, []);
   
-  // Filter for orders that are not yet archived into a sales history report
-  const currentPeriodOrders = orders.filter(order => order.status !== 'archived' && order.status !== 'archived-deleted');
+  // Filter for orders that are approved but not yet archived.
+  const currentPeriodOrders = orders.filter(order => order.status === 'approved');
 
   const totalProducts = products.length;
 
@@ -53,7 +53,7 @@ export function DashboardClient() {
           title="Total Orders (Current Period)"
           value={currentPeriodOrders.length.toString()}
           icon={ShoppingCart}
-          description="Orders since last sales post"
+          description="Approved orders since last post"
         />
         <MetricCard
           title="Total Products"
