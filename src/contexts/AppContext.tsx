@@ -34,7 +34,7 @@ type Action =
   | { type: 'POST_MONTHLY_SALES'; payload: { salesData: { sales: number; monthYear: string; orderIds: string[]; orderCount: number; } } }
   | { type: 'DELETE_ORDER'; payload: { orderId: string } }
   | { type: 'DELETE_MONTHLY_SALE'; payload: { saleId: string } }
-  | { type: 'MARK_APPROVALS_SEEN' };
+  | { type: 'MARK_APPROVALS_SEEN'; payload: { userId: string } };
 
 const initialState: AppState = {
   products: [],
@@ -158,12 +158,12 @@ const appReducer = (state: AppState, action: Action): AppState => {
       };
 
     case 'MARK_APPROVALS_SEEN': {
-        const {user} = useUser();
-        if (!user) return state;
+        const { userId } = action.payload;
+        if (!userId) return state;
         return {
             ...state,
             orders: state.orders.map(o => 
-                o.customerId === user.uid && o.status === 'approved' ? { ...o, isApprovalSeen: true } : o
+                o.customerId === userId && o.status === 'approved' ? { ...o, isApprovalSeen: true } : o
             ),
         };
     }

@@ -79,7 +79,7 @@ export default function MyOrdersPage() {
     }
     // When the user views this page, mark any new approvals as seen.
     if (user) {
-        dispatch({ type: 'MARK_APPROVALS_SEEN' });
+        dispatch({ type: 'MARK_APPROVALS_SEEN', payload: { userId: user.uid } });
     }
   }, [dispatch, user, isUserLoading, router]);
 
