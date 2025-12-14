@@ -25,14 +25,14 @@ export type OrderItem = {
 };
 
 export type Order = {
-  id: string;
+  id:string;
   customerName: string;
   customerContact: string;
   customerLocation: string;
   items: OrderItem[];
   total: number;
   date: string;
-  status: 'new' | 'seen' | 'archived' | 'archived-deleted';
+  status: 'new' | 'approved' | 'seen' | 'archived' | 'archived-deleted';
 };
 
 export type ShopInfo = {

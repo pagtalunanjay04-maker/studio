@@ -24,12 +24,13 @@ import type { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Eye, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Eye, MoreHorizontal, Trash2, CheckCircle } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
@@ -45,6 +46,8 @@ const getStatusVariant = (status: Order['status']) => {
             return 'destructive';
         case 'seen':
             return 'secondary';
+        case 'approved':
+            return 'default';
         case 'archived':
         case 'archived-deleted':
             return 'outline';
@@ -56,6 +59,14 @@ const getStatusVariant = (status: Order['status']) => {
 export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
+
+  const handleApprove = (orderId: string) => {
+    dispatch({ type: 'APPROVE_ORDER', payload: { orderId } });
+    toast({
+        title: 'Order Approved',
+        description: `Order #${orderId.split('_')[1]} has been approved and stock has been updated.`,
+    });
+  };
 
   const handleDelete = (orderId: string) => {
     dispatch({ type: 'DELETE_ORDER', payload: { orderId } });
@@ -109,6 +120,12 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                         <DropdownMenuItem onClick={() => onViewOrder(order)}>
                           <Eye className="mr-2 h-4 w-4" /> View Details
                         </DropdownMenuItem>
+                        {order.status === 'new' && (
+                            <DropdownMenuItem onClick={() => handleApprove(order.id)}>
+                                <CheckCircle className="mr-2 h-4 w-4 text-green-600" /> Approve Order
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
                         <AlertDialogTrigger asChild>
                           <DropdownMenuItem className="text-destructive focus:text-destructive">
                             <Trash2 className="mr-2 h-4 w-4" /> Delete

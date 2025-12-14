@@ -12,7 +12,7 @@ export function OrdersClient() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const handleViewOrder = (order: Order) => {
-    if (order.status === 'new') {
+    if (order.status === 'new' || order.status === 'approved') {
       dispatch({ type: 'MARK_ORDER_SEEN', payload: { orderId: order.id } });
     }
     setSelectedOrder(order);

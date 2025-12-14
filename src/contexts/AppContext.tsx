@@ -20,6 +20,7 @@ type Action =
   | { type: 'REMOVE_FROM_CART'; payload: string }
   | { type: 'CLEAR_CART' }
   | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status'> } }
+  | { type: 'APPROVE_ORDER'; payload: { orderId: string } }
   | { type: 'ADD_PRODUCT'; payload: { product: Product } }
   | { type: 'UPDATE_PRODUCT'; payload: { product: Product } }
   | { type: 'DELETE_PRODUCT'; payload: { productId: string } }
@@ -96,27 +97,43 @@ const appReducer = (state: AppState, action: Action): AppState => {
         status: 'new',
       };
       
-      const newProducts = state.products.map(p => {
-        const itemInOrder = order.items.find(item => item.productId === p.id);
-        if (itemInOrder) {
-          return { ...p, stock: p.stock - itemInOrder.quantity };
-        }
-        return p;
-      });
+      // Stock is no longer deducted on order placement
 
       return {
         ...state,
         orders: [newOrder, ...state.orders],
-        products: newProducts,
         cart: [],
       };
+    }
+    
+    case 'APPROVE_ORDER': {
+        const orderToApprove = state.orders.find(o => o.id === action.payload.orderId);
+        if (!orderToApprove) return state;
+
+        const newProducts = state.products.map(p => {
+            const itemInOrder = orderToApprove.items.find(item => item.productId === p.id);
+            if (itemInOrder) {
+                return { ...p, stock: p.stock - itemInOrder.quantity };
+            }
+            return p;
+        });
+        
+        const updatedOrders = state.orders.map(o =>
+            o.id === action.payload.orderId ? { ...o, status: 'approved' as const } : o
+        );
+
+        return {
+            ...state,
+            products: newProducts,
+            orders: updatedOrders,
+        };
     }
     
     case 'MARK_ORDER_SEEN':
       return {
         ...state,
         orders: state.orders.map(o =>
-          o.id === action.payload.orderId ? { ...o, status: 'seen' } : o
+          o.id === action.payload.orderId && o.status !== 'approved' ? { ...o, status: 'seen' } : o
         ),
       };
 
