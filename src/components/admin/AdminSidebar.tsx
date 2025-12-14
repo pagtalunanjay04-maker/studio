@@ -19,6 +19,7 @@ import {
   Settings,
   History,
   Store,
+  BookUser,
 } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 import Link from 'next/link';
@@ -48,6 +49,7 @@ export function AdminSidebar() {
     },
     { href: '/admin/orders', label: 'Orders', icon: ClipboardList, badge: newOrderCount > 0 ? newOrderCount : undefined },
     { href: '/admin/sales-history', label: 'Sales History', icon: History },
+    { href: '/admin/walk-in-history', label: 'Walk-In History', icon: BookUser },
     { href: '/admin/settings', label: 'Settings', icon: Settings },
   ];
 

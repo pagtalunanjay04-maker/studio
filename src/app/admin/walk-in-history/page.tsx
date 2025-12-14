@@ -1,0 +1,126 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { useAppContext } from '@/contexts/AppContext';
+import { formatCurrency } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { ArrowLeft, Eye } from 'lucide-react';
+import { Order } from '@/lib/types';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+
+export default function WalkInHistoryPage() {
+  const { orders } = useAppContext();
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isViewModalOpen, setViewModalOpen] = useState(false);
+
+  const handleViewDetails = (order: Order) => {
+    setSelectedOrder(order);
+    setViewModalOpen(true);
+  };
+  
+  const walkInOrders = orders.filter(o => o.id.startsWith('pos_')).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  return (
+    <>
+      <div className="p-4 md:p-8">
+          <div className="flex items-center justify-between mb-6">
+              <h1 className="text-3xl font-bold font-headline">Walk-In Sales History</h1>
+              <Button asChild variant="outline">
+                  <Link href="/admin/dashboard">
+                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      Back to Dashboard
+                  </Link>
+              </Button>
+          </div>
+          <Card>
+            <CardHeader>
+                <CardTitle>POS Transactions</CardTitle>
+                <CardDescription>A complete log of all sales made through the Point of Sale system.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Order ID</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead className="text-right">Total Amount</TableHead>
+                    <TableHead className="w-[100px] text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {walkInOrders.length > 0 ? (
+                    walkInOrders.map(order => (
+                        <TableRow key={order.id}>
+                        <TableCell className="font-mono">#{order.id.split('_')[1]}</TableCell>
+                        <TableCell>{new Date(order.date).toLocaleString()}</TableCell>
+                        <TableCell className="font-medium">{order.customerName}</TableCell>
+                        <TableCell className="text-right font-medium">{formatCurrency(order.total)}</TableCell>
+                        <TableCell className="text-right">
+                            <Button variant="outline" size="icon" onClick={() => handleViewDetails(order)}>
+                                <Eye className="h-4 w-4" />
+                                <span className="sr-only">View Items</span>
+                            </Button>
+                        </TableCell>
+                        </TableRow>
+                    ))
+                    ) : (
+                    <TableRow>
+                        <TableCell colSpan={5} className="text-center h-24">
+                        No walk-in sales have been recorded yet.
+                        </TableCell>
+                    </TableRow>
+                    )}
+                </TableBody>
+                </Table>
+            </CardContent>
+          </Card>
+      </div>
+
+      <Dialog open={isViewModalOpen} onOpenChange={setViewModalOpen}>
+          <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                  <DialogTitle>Order Items for #{selectedOrder?.id.split('_')[1]}</DialogTitle>
+                  <DialogDescription>
+                      A detailed list of all items included in this transaction.
+                  </DialogDescription>
+              </DialogHeader>
+              <ScrollArea className="max-h-[60vh] pr-6">
+                  <div className="space-y-4 py-4">
+                      {selectedOrder?.items.map(item => (
+                          <div key={item.productId} className="text-sm">
+                            <div className="flex justify-between items-center">
+                                <p className="font-semibold">{item.name}</p>
+                                <p className="font-medium text-foreground">{formatCurrency(item.price * item.quantity)}</p>
+                            </div>
+                            <div className="flex justify-between items-center text-muted-foreground">
+                                <p>{item.quantity} {item.unit} x {formatCurrency(item.price)}</p>
+                            </div>
+                            <Separator className="mt-2" />
+                          </div>
+                      ))}
+                  </div>
+              </ScrollArea>
+          </DialogContent>
+      </Dialog>
+    </>
+  );
+}
