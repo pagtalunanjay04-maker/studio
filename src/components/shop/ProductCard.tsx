@@ -106,7 +106,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <span className="text-sm font-normal text-muted-foreground">/{product.unit}</span>
             </p>
             <div className="flex items-center gap-2">
-                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
+                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full transition-transform active:scale-90" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
                     <Minus size={16} />
                 </Button>
                 <Input
@@ -119,7 +119,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     max={product.stock}
                     disabled={product.stock <= 0}
                 />
-                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
+                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full transition-transform active:scale-90" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
                     <Plus size={16} />
                 </Button>
             </div>

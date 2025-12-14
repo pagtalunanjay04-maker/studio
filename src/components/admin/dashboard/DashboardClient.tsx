@@ -45,7 +45,7 @@ export function DashboardClient() {
   }
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 animate-in">
       <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <EditableMonthlySales currentPeriodOrders={currentPeriodOrders} />

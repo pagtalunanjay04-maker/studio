@@ -55,7 +55,7 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm animate-in">
       <div className="container mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="hidden md:block">

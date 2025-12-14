@@ -21,7 +21,7 @@ export function ProductGrid() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 animate-in">
       <div className="mb-10 flex justify-center">
         <div className="relative w-full max-w-lg">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -51,8 +51,10 @@ export function ProductGrid() {
         </div>
       ) : filteredProducts.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map(product => (
-            <ProductCard key={product.id} product={product} />
+          {filteredProducts.map((product, i) => (
+            <div key={product.id} className="animate-in" style={{ "--index": i } as React.CSSProperties}>
+                <ProductCard product={product} />
+            </div>
           ))}
         </div>
       ) : (
