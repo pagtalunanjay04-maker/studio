@@ -5,7 +5,6 @@ import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { useAppContext } from '@/contexts/AppContext';
 import { PosProductCard } from './PosProductCard';
-import { Skeleton } from '@/components/ui/skeleton';
 
 export function PosProductGrid() {
   const { products } = useAppContext();
@@ -19,7 +18,7 @@ export function PosProductGrid() {
     <div className="h-full flex flex-col">
       <div className="mb-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Search products..."
