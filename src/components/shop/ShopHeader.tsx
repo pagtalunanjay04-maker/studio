@@ -23,7 +23,7 @@ type ShopHeaderProps = {
 };
 
 export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
-  const { shopInfo, cart, orders, myOrderIds } = useAppContext();
+  const { shopInfo, cart, orders } = useAppContext();
   const [isClient, setIsClient] = useState(false);
   const { user } = useUser();
   const auth = useAuth();
@@ -34,9 +34,9 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
   
   const cartItemCount = isClient ? cart.reduce((sum, item) => sum + 1, 0) : 0;
   
-  const hasNewApproval = isClient && user && orders.some(o => 
-    myOrderIds.includes(o.id) && 
-    o.status === 'approved' && 
+  const hasNewStatus = isClient && user && orders.some(o => 
+    o.customerId === user.uid &&
+    (o.status === 'approved' || o.status === 'declined') && 
     !o.isApprovalSeen
   );
 
@@ -75,7 +75,7 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
            {user && (
             <Button variant="outline" asChild className="relative">
               <Link href="/my-orders">
-                {hasNewApproval && <span className="absolute -top-1 -right-1 flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span></span>}
+                {hasNewStatus && <span className="absolute -top-1 -right-1 flex h-3 w-3"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span></span>}
                 <Package className="h-4 w-4" />
                 <span className="ml-2 hidden sm:inline">My Orders</span>
               </Link>

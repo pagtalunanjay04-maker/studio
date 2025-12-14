@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
-import { Printer, CheckCircle } from 'lucide-react';
+import { Printer, CheckCircle, Ban } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { useAppContext } from '@/contexts/AppContext';
@@ -43,8 +43,10 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
   const receiptRef = useRef(null);
 
   const [isApproveDialogOpen, setApproveDialogOpen] = useState(false);
+  const [isDeclineDialogOpen, setDeclineDialogOpen] = useState(false);
   const [deliveryDate, setDeliveryDate] = useState('');
   const [deliveryMessage, setDeliveryMessage] = useState('');
+  const [declineReason, setDeclineReason] = useState('');
 
   const handlePrint = useReactToPrint({
     content: () => receiptRef.current,
@@ -56,6 +58,11 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
     setDeliveryMessage('');
     setApproveDialogOpen(true);
   };
+  
+  const handleOpenDeclineDialog = () => {
+    setDeclineReason('One or more items are out of stock.');
+    setDeclineDialogOpen(true);
+  }
 
   const handleApprove = () => {
     if (!order || !deliveryDate) {
@@ -73,6 +80,25 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
     });
     setApproveDialogOpen(false);
     onOpenChange(false); // Close the sheet after approval
+  };
+
+  const handleDecline = () => {
+    if (!order || !declineReason) {
+        toast({
+            title: 'Decline Reason Required',
+            description: 'Please provide a reason for declining the order.',
+            variant: 'destructive'
+        });
+        return;
+    }
+    dispatch({ type: 'DECLINE_ORDER', payload: { orderId: order.id, reason: declineReason } });
+    toast({
+        title: 'Order Declined',
+        description: `Order #${order.id.split('_')[1]} has been declined.`,
+        variant: 'destructive',
+    });
+    setDeclineDialogOpen(false);
+    onOpenChange(false);
   };
   
   if (!order) return null;
@@ -125,12 +151,18 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
               </div>
             </ScrollArea>
           </div>
-          <SheetFooter className="mt-auto print:hidden pt-4 space-y-2">
+          <SheetFooter className="mt-auto print:hidden pt-4 flex-col sm:flex-col sm:space-x-0 gap-2">
             {(order.status === 'new' || order.status === 'seen') && (
-                <Button onClick={handleOpenApproveDialog} className="w-full">
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Approve Order
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-2">
+                    <Button onClick={handleOpenDeclineDialog} className="w-full" variant="destructive">
+                        <Ban className="mr-2 h-4 w-4" />
+                        Decline Order
+                    </Button>
+                    <Button onClick={handleOpenApproveDialog} className="w-full">
+                        <CheckCircle className="mr-2 h-4 w-4" />
+                        Approve Order
+                    </Button>
+                </div>
             )}
             <Button onClick={handlePrint} className="w-full" variant="outline">
               <Printer className="mr-2 h-4 w-4" />
@@ -177,6 +209,35 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
             <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setApproveDialogOpen(false)}>Cancel</Button>
                 <Button type="button" onClick={handleApprove}>Approve</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={isDeclineDialogOpen} onOpenChange={setDeclineDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>Decline Order</DialogTitle>
+                <DialogDescription>
+                    Provide a reason for declining this order. This will be shown to the customer.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+                 <div className="grid grid-cols-4 items-start gap-4">
+                    <Label htmlFor="decline-reason" className="text-right pt-2">
+                        Reason
+                    </Label>
+                    <Textarea
+                        id="decline-reason"
+                        placeholder="e.g., One or more items are out of stock."
+                        value={declineReason}
+                        onChange={(e) => setDeclineReason(e.target.value)}
+                        className="col-span-3"
+                    />
+                </div>
+            </div>
+            <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => setDeclineDialogOpen(false)}>Cancel</Button>
+                <Button type="button" variant="destructive" onClick={handleDecline}>Decline Order</Button>
             </DialogFooter>
         </DialogContent>
       </Dialog>

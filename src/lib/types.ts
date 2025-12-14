@@ -33,9 +33,10 @@ export type Order = {
   items: OrderItem[];
   total: number;
   date: string;
-  status: 'new' | 'approved' | 'seen' | 'archived' | 'archived-deleted' | 'cancelled';
+  status: 'new' | 'approved' | 'seen' | 'archived' | 'archived-deleted' | 'cancelled' | 'declined';
   deliveryDate?: string;
   deliveryMessage?: string;
+  declineReason?: string;
   isApprovalSeen: boolean;
 };
 

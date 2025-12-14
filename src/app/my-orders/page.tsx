@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck, BellRing, User } from 'lucide-react';
+import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck, BellRing, User, Ban } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,6 +37,7 @@ const getStatusVariant = (status: Order['status']) => {
         case 'seen':
             return 'secondary';
         case 'cancelled':
+        case 'declined':
             return 'destructive';
         case 'archived':
         case 'archived-deleted':
@@ -47,7 +48,9 @@ const getStatusVariant = (status: Order['status']) => {
 }
 
 const getStatusDisplay = (order: Order) => {
-    if (order.status === 'approved' && !order.isApprovalSeen) {
+    const showNotification = (order.status === 'approved' || order.status === 'declined') && !order.isApprovalSeen;
+
+    if (showNotification) {
         return (
             <div className='flex items-center gap-2'>
                 <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
@@ -77,7 +80,7 @@ export default function MyOrdersPage() {
     if (!isUserLoading && !user) {
         router.push('/login');
     }
-    // When the user views this page, mark any new approvals as seen.
+    // When the user views this page, mark any new status changes as seen.
     if (user) {
         dispatch({ type: 'MARK_APPROVALS_SEEN', payload: { userId: user.uid } });
     }
@@ -148,6 +151,16 @@ export default function MyOrdersPage() {
                         {order.deliveryDate && <p className="font-semibold">Estimated delivery on: {new Date(order.deliveryDate).toLocaleDateString()}</p>}
                         {order.deliveryMessage && <p className="mt-1">{order.deliveryMessage}</p>}
                         {!order.deliveryMessage && !order.deliveryDate && <p>Your order is being prepared for delivery.</p>}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                   {order.status === 'declined' && (
+                    <Alert variant="destructive" className="mb-4">
+                      <Ban className="h-4 w-4" />
+                      <AlertTitle className="font-bold">Your Order was Declined</AlertTitle>
+                      <AlertDescription>
+                        {order.declineReason && <p>{order.declineReason}</p>}
+                        {!order.declineReason && <p>Please contact us for more information.</p>}
                       </AlertDescription>
                     </Alert>
                   )}

@@ -23,6 +23,7 @@ type Action =
   | { type: 'CLEAR_CART' }
   | { type: 'PLACE_ORDER'; payload: { order: Omit<Order, 'id' | 'date' | 'status' | 'isApprovalSeen'> } }
   | { type: 'APPROVE_ORDER'; payload: { orderId: string; deliveryDate: string; deliveryMessage?: string; } }
+  | { type: 'DECLINE_ORDER'; payload: { orderId: string; reason: string; } }
   | { type: 'CANCEL_ORDER'; payload: { orderId: string } }
   | { type: 'ADD_PRODUCT'; payload: { product: Product } }
   | { type: 'UPDATE_PRODUCT'; payload: { product: Product } }
@@ -122,7 +123,7 @@ const appReducer = (state: AppState, action: Action): AppState => {
     case 'APPROVE_ORDER': {
         const { orderId, deliveryDate, deliveryMessage } = action.payload;
         const orderToApprove = state.orders.find(o => o.id === orderId);
-        if (!orderToApprove || orderToApprove.status !== 'new') return state;
+        if (!orderToApprove || (orderToApprove.status !== 'new' && orderToApprove.status !== 'seen')) return state;
 
         const newProducts = state.products.map(p => {
             const itemInOrder = orderToApprove.items.find(item => item.productId === p.id);
@@ -141,6 +142,19 @@ const appReducer = (state: AppState, action: Action): AppState => {
             products: newProducts,
             orders: updatedOrders,
         };
+    }
+
+    case 'DECLINE_ORDER': {
+      const { orderId, reason } = action.payload;
+       const orderToDecline = state.orders.find(o => o.id === orderId);
+        if (!orderToDecline || (orderToDecline.status !== 'new' && orderToDecline.status !== 'seen')) return state;
+      
+      return {
+        ...state,
+        orders: state.orders.map(o =>
+          o.id === orderId ? { ...o, status: 'declined', declineReason: reason, isApprovalSeen: false } : o
+        ),
+      };
     }
     
     case 'CANCEL_ORDER': {
@@ -169,7 +183,7 @@ const appReducer = (state: AppState, action: Action): AppState => {
         return {
             ...state,
             orders: state.orders.map(o => 
-                o.customerId === userId && o.status === 'approved' ? { ...o, isApprovalSeen: true } : o
+                o.customerId === userId && (o.status === 'approved' || o.status === 'declined') ? { ...o, isApprovalSeen: true } : o
             ),
         };
     }
