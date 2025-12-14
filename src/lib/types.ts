@@ -34,6 +34,7 @@ export type Order = {
   date: string;
   status: 'new' | 'approved' | 'seen' | 'archived' | 'archived-deleted' | 'cancelled';
   deliveryDate?: string;
+  deliveryMessage?: string;
 };
 
 export type ShopInfo = {

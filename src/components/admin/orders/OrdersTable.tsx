@@ -45,6 +45,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
 
 type OrdersTableProps = {
   orders: Order[];
@@ -75,10 +76,12 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const [isApproveDialogOpen, setApproveDialogOpen] = useState(false);
   const [orderToApprove, setOrderToApprove] = useState<Order | null>(null);
   const [deliveryDate, setDeliveryDate] = useState('');
+  const [deliveryMessage, setDeliveryMessage] = useState('');
 
   const handleOpenApproveDialog = (order: Order) => {
     setOrderToApprove(order);
     setDeliveryDate('');
+    setDeliveryMessage('');
     setApproveDialogOpen(true);
   };
 
@@ -91,7 +94,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
         });
         return;
     }
-    dispatch({ type: 'APPROVE_ORDER', payload: { orderId: orderToApprove.id, deliveryDate } });
+    dispatch({ type: 'APPROVE_ORDER', payload: { orderId: orderToApprove.id, deliveryDate, deliveryMessage } });
     toast({
         title: 'Order Approved',
         description: `Order #${orderToApprove.id.split('_')[1]} has been approved and stock has been updated.`,
@@ -201,7 +204,7 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
             <DialogHeader>
                 <DialogTitle>Approve Order</DialogTitle>
                 <DialogDescription>
-                    Enter the estimated delivery date for this order.
+                    Enter the estimated delivery date and an optional message for the customer.
                 </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -214,6 +217,18 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
                         type="date"
                         value={deliveryDate}
                         onChange={(e) => setDeliveryDate(e.target.value)}
+                        className="col-span-3"
+                    />
+                </div>
+                 <div className="grid grid-cols-4 items-start gap-4">
+                    <Label htmlFor="delivery-message" className="text-right pt-2">
+                        Message
+                    </Label>
+                    <Textarea
+                        id="delivery-message"
+                        placeholder="e.g., Your items are packed and ready."
+                        value={deliveryMessage}
+                        onChange={(e) => setDeliveryMessage(e.target.value)}
                         className="col-span-3"
                     />
                 </div>

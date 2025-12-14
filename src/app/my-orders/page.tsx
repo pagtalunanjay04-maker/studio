@@ -92,12 +92,14 @@ export default function MyOrdersPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {order.status === 'approved' && order.deliveryDate && (
+                  {order.status === 'approved' && (
                     <Alert className="mb-4 bg-green-50 border-green-200 text-green-900 dark:bg-green-950 dark:border-green-900 dark:text-green-200 [&>svg]:text-green-600 dark:[&>svg]:text-green-400">
                       <Truck className="h-4 w-4" />
-                      <AlertTitle className="font-bold text-green-950 dark:text-green-100">Order Approved!</AlertTitle>
+                      <AlertTitle className="font-bold text-green-950 dark:text-green-100">Your Order is Approved!</AlertTitle>
                       <AlertDescription>
-                        Your order is being prepared for delivery on {new Date(order.deliveryDate).toLocaleDateString()}.
+                        {order.deliveryDate && <p className="font-semibold">Estimated delivery on: {new Date(order.deliveryDate).toLocaleDateString()}</p>}
+                        {order.deliveryMessage && <p className="mt-1">{order.deliveryMessage}</p>}
+                        {!order.deliveryMessage && !order.deliveryDate && <p>Your order is being prepared for delivery.</p>}
                       </AlertDescription>
                     </Alert>
                   )}
