@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -38,7 +39,8 @@ import { Upload } from 'lucide-react';
 const productSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   price: z.coerce.number().min(0.01, 'Price must be positive'),
-  stock: z.coerce.number().min(0, 'Stock cannot be negative'),
+  stock: z.coerce.number().min(0, 'Stock cannot be negative').optional(), // Only for new products
+  quantityToAdd: z.coerce.number().min(0, 'Quantity must be non-negative').optional(), // For editing products
   unit: z.enum(['piece', 'kg']),
 });
 
@@ -65,8 +67,8 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
         form.reset({
           name: product.name,
           price: product.price,
-          stock: product.stock,
           unit: product.unit,
+          quantityToAdd: 0,
         });
         setImagePreview(product.imageUrl);
       } else {
@@ -74,6 +76,7 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
           name: '',
           price: 0,
           stock: 0,
+          quantityToAdd: 0,
           unit: defaultUnit || 'piece',
         });
         setImagePreview(null);
@@ -105,8 +108,15 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
         return;
     }
     
+    const newStock = product 
+        ? (product.stock || 0) + (values.quantityToAdd || 0) 
+        : (values.stock || 0);
+
     const newProductData: Product = {
-      ...values,
+      name: values.name,
+      price: values.price,
+      unit: values.unit,
+      stock: newStock,
       id: product?.id || `prod_${Date.now()}`,
       description: '',
       imageUrl: imagePreview,
@@ -125,9 +135,10 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-headline">{product ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+          {product && <DialogDescription>Update product details or add new stock.</DialogDescription>}
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -142,7 +153,7 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <FormField
                 control={form.control}
                 name="price"
@@ -154,36 +165,65 @@ export function ProductForm({ isOpen, onOpenChange, product, defaultUnit }: Prod
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="stock"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Stock</FormLabel>
-                    <FormControl><Input type="number" step="1" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="unit"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Unit</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!!product}>
-                      <FormControl>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="piece">Piece</SelectItem>
-                        <SelectItem value="kg">Kilo (kg)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              
+              {product ? (
+                 <div className="grid grid-cols-2 gap-2 col-span-2">
+                    <FormItem>
+                        <FormLabel>Current Stock</FormLabel>
+                        <Input type="number" value={product.stock} disabled className="font-medium" />
+                    </FormItem>
+                     <FormField
+                        control={form.control}
+                        name="quantityToAdd"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Add Quantity</FormLabel>
+                            <FormControl><Input type="number" step="1" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                 </div>
+              ) : (
+                <>
+                 <FormField
+                    control={form.control}
+                    name="stock"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Stock</FormLabel>
+                        <FormControl><Input type="number" step="1" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="unit"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Unit</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="piece">Piece</SelectItem>
+                            <SelectItem value="kg">Kilo (kg)</SelectItem>
+                        </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                </>
+              )}
+              {product && (
+                <FormItem>
+                  <FormLabel>Unit</FormLabel>
+                  <Input value={product.unit} disabled />
+                </FormItem>
+              )}
             </div>
              <FormItem>
                 <FormLabel>Image</FormLabel>
