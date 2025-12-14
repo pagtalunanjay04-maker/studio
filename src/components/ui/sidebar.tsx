@@ -571,19 +571,21 @@ const SidebarMenuButton = React.forwardRef<
         className={cn(sidebarMenuButtonVariants({ variant, size }), className, isActive && "relative bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground")}
         {...props}
       >
-        {children}
-        {isActive && <div className="absolute right-0 top-0 h-full w-1.5 bg-background rounded-l-full" style={{
-            transform: 'translateX(50%)',
-            right: '-1px',
-            background: 'hsl(var(--background))',
-            borderRadius: '9999px 0 0 9999px'
-        }}></div>}
-         {isActive && (
-            <>
-            <div className="absolute -top-6 right-0 h-6 w-6 bg-sidebar rounded-br-2xl shadow-[0_4px_0_0_hsl(var(--background))]"></div>
-            <div className="absolute -bottom-6 right-0 h-6 w-6 bg-sidebar rounded-tr-2xl shadow-[0_-4px_0_0_hsl(var(--background))]"></div>
-            </>
-         )}
+        <>
+          {children}
+          {isActive && <div className="absolute right-0 top-0 h-full w-1.5 bg-background rounded-l-full" style={{
+              transform: 'translateX(50%)',
+              right: '-1px',
+              background: 'hsl(var(--background))',
+              borderRadius: '9999px 0 0 9999px'
+          }}></div>}
+          {isActive && (
+              <>
+              <div className="absolute -top-6 right-0 h-6 w-6 bg-sidebar rounded-br-2xl shadow-[0_4px_0_0_hsl(var(--background))]"></div>
+              <div className="absolute -bottom-6 right-0 h-6 w-6 bg-sidebar rounded-tr-2xl shadow-[0_-4px_0_0_hsl(var(--background))]"></div>
+              </>
+          )}
+        </>
       </Comp>
     )
 
