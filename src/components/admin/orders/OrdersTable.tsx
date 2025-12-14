@@ -35,7 +35,7 @@ import type { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Eye, MoreHorizontal, Trash2, CheckCircle, PackageCheck, Settings } from 'lucide-react';
+import { Eye, MoreHorizontal, Trash2, CheckCircle, PackageCheck } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,9 +46,6 @@ import {
 import { useAppContext } from '@/contexts/AppContext';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
 
 type OrdersTableProps = {
   orders: Order[];
@@ -73,33 +70,6 @@ const getStatusVariant = (status: Order['status']) => {
     }
 }
 
-const getStatusClasses = (status: Order['status']) => {
-    switch (status) {
-        case 'new': // Pending
-            return 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400';
-        case 'approved': // Dispatch
-            return 'bg-cyan-100 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400';
-        case 'archived': // Completed
-            return 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400';
-        case 'seen':
-            return 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300';
-        case 'cancelled':
-             return 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400';
-        default:
-            return 'bg-gray-100 text-gray-800';
-    }
-}
-
-const getStatusDisplay = (status: Order['status']) => {
-  switch (status) {
-      case 'new': return 'Pending';
-      case 'approved': return 'Dispatch';
-      case 'archived': return 'Completed';
-      case 'archived-deleted': return 'Deleted';
-      default: return status.charAt(0).toUpperCase() + status.slice(1);
-  }
-}
-
 export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
@@ -107,8 +77,6 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
   const [orderToApprove, setOrderToApprove] = useState<Order | null>(null);
   const [deliveryDate, setDeliveryDate] = useState('');
   const [deliveryMessage, setDeliveryMessage] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
-  const [hoveredRow, setHoveredRow] = useState<string | null>(null);
 
   const handleOpenApproveDialog = (order: Order) => {
     setOrderToApprove(order);
@@ -143,101 +111,90 @@ export function OrdersTable({ orders, onViewOrder }: OrdersTableProps) {
       variant: 'destructive',
     });
   };
-
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  }
-
-  const filteredOrders = orders.filter(o => {
-    if (activeTab === 'all') return o.status !== 'cancelled' && o.status !== 'archived-deleted';
-    if (activeTab === 'dispatch') return o.status === 'approved';
-    if (activeTab === 'pending') return o.status === 'new';
-    if (activeTab === 'completed') return o.status === 'archived';
-    return false;
-  });
+  
+  const visibleOrders = orders.filter(o => o.status !== 'archived-deleted');
 
   return (
     <>
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-4">
-        <TabsList>
-          <TabsTrigger value="all">All orders</TabsTrigger>
-          <TabsTrigger value="dispatch">Dispatch</TabsTrigger>
-          <TabsTrigger value="pending">Pending</TabsTrigger>
-          <TabsTrigger value="completed">Completed</TabsTrigger>
-        </TabsList>
-      </Tabs>
       <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
         <Table>
           <TableHeader>
-            <TableRow className="border-b-0">
-              <TableHead className="w-24">ID</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Address</TableHead>
+            <TableRow>
+              <TableHead>Customer</TableHead>
+              <TableHead>Location</TableHead>
               <TableHead>Date</TableHead>
-              <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              <TableHead className="text-right">Total</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredOrders.length > 0 ? (
-              filteredOrders.map(order => (
-                <TableRow
-                  key={order.id}
-                  className="border-b-0 hover:bg-primary/10"
-                  onMouseEnter={() => setHoveredRow(order.id)}
-                  onMouseLeave={() => setHoveredRow(null)}
-                >
-                  <TableCell className="font-mono text-sm text-muted-foreground">#{order.id.split('_')[1]}</TableCell>
+            {visibleOrders.length > 0 ? (
+              visibleOrders.map(order => (
+                <TableRow key={order.id} className={cn(order.status === 'new' && 'bg-yellow-50 dark:bg-yellow-900/20 font-semibold')}>
                   <TableCell>
-                    <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8">
-                            <AvatarFallback>{getInitials(order.customerName)}</AvatarFallback>
-                        </Avatar>
-                        <span className="font-medium">{order.customerName}</span>
-                    </div>
+                    <div>{order.customerName}</div>
+                    <div className="text-sm text-muted-foreground">{order.customerContact}</div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">{order.customerLocation}</TableCell>
-                  <TableCell className="text-muted-foreground">{new Date(order.date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
-                  <TableCell className="font-medium">{formatCurrency(order.total)}</TableCell>
+                  <TableCell className="text-muted-foreground">{new Date(order.date).toLocaleDateString()}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={cn("capitalize border-0 font-normal", getStatusClasses(order.status))}>
-                        <span className="mr-1.5 h-2 w-2 rounded-full inline-block" style={{ backgroundColor: 'currentColor'}}></span>
-                        {getStatusDisplay(order.status)}
+                    <Badge variant={getStatusVariant(order.status)} className="capitalize">
+                      {order.status}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-right font-medium">{formatCurrency(order.total)}</TableCell>
                   <TableCell className="text-right">
-                    <div className={cn("flex justify-end items-center transition-opacity", hoveredRow === order.id ? "opacity-100" : "opacity-0")}>
-                        {order.status === 'new' && (
-                            <Button variant="default" size="sm" onClick={() => handleOpenApproveDialog(order)} className="mr-2 h-8">
-                                Dispatch
-                            </Button>
-                        )}
-                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
-                                <span className="sr-only">Open menu</span>
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => onViewOrder(order)}>
-                                <Eye className="mr-2 h-4 w-4" /> View Details
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Settings className="mr-2 h-4 w-4" /> Edit
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                    </div>
+                    <AlertDialog>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => onViewOrder(order)}>
+                            <Eye className="mr-2 h-4 w-4" /> View Details
+                          </DropdownMenuItem>
+                          {order.status === 'new' && (
+                            <DropdownMenuItem onClick={() => handleOpenApproveDialog(order)}>
+                              <CheckCircle className="mr-2 h-4 w-4" /> Approve
+                            </DropdownMenuItem>
+                          )}
+                          {order.status === 'approved' && (
+                             <DropdownMenuItem disabled>
+                              <PackageCheck className="mr-2 h-4 w-4" /> Already Approved
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuSeparator />
+                          <AlertDialogTrigger asChild>
+                             <DropdownMenuItem className="text-destructive focus:text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                            </DropdownMenuItem>
+                          </AlertDialogTrigger>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will permanently delete this order and restock the items in inventory.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDelete(order.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
-                  No orders found for this status.
+                <TableCell colSpan={6} className="h-24 text-center">
+                  No orders yet.
                 </TableCell>
               </TableRow>
             )}
