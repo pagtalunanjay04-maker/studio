@@ -29,6 +29,8 @@ import { formatCurrency } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { Separator } from '../ui/separator';
 import { ScrollArea } from '../ui/scroll-area';
+import { useUser } from '@/firebase';
+import Link from 'next/link';
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2, 'Name is too short'),
@@ -48,6 +50,7 @@ export function CheckoutDialog({ isOpen, onOpenChange, onCheckoutSuccess }: Chec
   const { cart, products, dispatch } = useAppContext();
   const { toast } = useToast();
   const [view, setView] = useState<'form' | 'summary'>('form');
+  const { user, isUserLoading } = useUser();
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -61,8 +64,15 @@ export function CheckoutDialog({ isOpen, onOpenChange, onCheckoutSuccess }: Chec
   useEffect(() => {
     if (isOpen) {
       setView('form');
+       if(user){
+        form.reset({
+            customerName: user.displayName || '',
+            customerContact: user.email || '',
+            customerLocation: '',
+        })
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, user, form]);
 
   const orderItems: OrderItem[] = cart.map(item => {
     const product = products.find(p => p.id === item.productId);
@@ -82,12 +92,17 @@ export function CheckoutDialog({ isOpen, onOpenChange, onCheckoutSuccess }: Chec
   }
 
   function handlePlaceOrder() {
+    if (!user) {
+        toast({ title: 'Authentication Error', description: 'You must be logged in to place an order.', variant: 'destructive'});
+        return;
+    }
     const values = form.getValues();
     dispatch({
       type: 'PLACE_ORDER',
       payload: {
         order: {
           ...values,
+          customerId: user.uid,
           items: orderItems,
           total: orderTotal,
         }
@@ -99,6 +114,25 @@ export function CheckoutDialog({ isOpen, onOpenChange, onCheckoutSuccess }: Chec
     });
     form.reset();
     onCheckoutSuccess();
+  }
+
+  if (!isUserLoading && !user) {
+    return (
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="font-headline">Sign In Required</DialogTitle>
+                    <DialogDescription>
+                        You need to be logged in to proceed with checkout.
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="flex-col sm:flex-row gap-2">
+                    <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
+                    <Button asChild><Link href="/login">Sign In</Link></Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
   }
 
   return (

@@ -26,6 +26,7 @@ export type OrderItem = {
 
 export type Order = {
   id:string;
+  customerId: string;
   customerName: string;
   customerContact: string;
   customerLocation: string;

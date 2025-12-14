@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck, BellRing } from 'lucide-react';
+import { ArrowLeft, Package, Receipt, ShoppingBag, XCircle, Truck, BellRing, User } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +24,9 @@ import { useToast } from '@/hooks/use-toast';
 import { ShopHeader } from '@/components/shop/ShopHeader';
 import { Cart } from '@/components/shop/Cart';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const getStatusVariant = (status: Order['status']) => {
     switch (status) {
@@ -62,18 +65,25 @@ const getStatusDisplay = (order: Order) => {
 }
 
 export default function MyOrdersPage() {
-  const { orders, myOrderIds, dispatch } = useAppContext();
+  const { orders, dispatch } = useAppContext();
   const [isClient, setIsClient] = useState(false);
   const [isCartOpen, setCartOpen] = useState(false);
   const { toast } = useToast();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
+    if (!isUserLoading && !user) {
+        router.push('/login');
+    }
     // When the user views this page, mark any new approvals as seen.
-    dispatch({ type: 'MARK_APPROVALS_SEEN' });
-  }, [dispatch]);
+    if (user) {
+        dispatch({ type: 'MARK_APPROVALS_SEEN' });
+    }
+  }, [dispatch, user, isUserLoading, router]);
 
-  const myOrders = isClient ? orders.filter(o => myOrderIds.includes(o.id)) : [];
+  const myOrders = isClient && user ? orders.filter(o => o.customerId === user.uid) : [];
 
   const handleCancelOrder = (orderId: string) => {
     dispatch({ type: 'CANCEL_ORDER', payload: { orderId } });
@@ -83,6 +93,24 @@ export default function MyOrdersPage() {
       variant: 'destructive',
     });
   };
+
+  if (isUserLoading || !user) {
+    return (
+        <div className="min-h-screen bg-background">
+            <ShopHeader onCartOpen={() => setCartOpen(true)} />
+            <main className="container mx-auto p-4 md:p-8">
+                <div className="flex items-center justify-between mb-6">
+                    <Skeleton className="h-10 w-48" />
+                    <Skeleton className="h-10 w-36" />
+                </div>
+                <div className="space-y-6">
+                    <Skeleton className="h-64 w-full" />
+                    <Skeleton className="h-64 w-full" />
+                </div>
+            </main>
+        </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-background">

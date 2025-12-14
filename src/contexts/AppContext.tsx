@@ -4,6 +4,7 @@ import { createContext, useReducer, ReactNode, Dispatch, use, useEffect } from '
 import type { Product, CartItem, Order, ShopInfo, MonthlySale } from '@/lib/types';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { DEFAULT_PRODUCTS, DEFAULT_SHOP_INFO } from '@/lib/data';
+import { useUser } from '@/firebase';
 
 type AppState = {
   products: Product[];
@@ -157,11 +158,12 @@ const appReducer = (state: AppState, action: Action): AppState => {
       };
 
     case 'MARK_APPROVALS_SEEN': {
-        const myOrders = new Set(state.myOrderIds);
+        const {user} = useUser();
+        if (!user) return state;
         return {
             ...state,
             orders: state.orders.map(o => 
-                myOrders.has(o.id) && o.status === 'approved' ? { ...o, isApprovalSeen: true } : o
+                o.customerId === user.uid && o.status === 'approved' ? { ...o, isApprovalSeen: true } : o
             ),
         };
     }
@@ -201,8 +203,8 @@ const appReducer = (state: AppState, action: Action): AppState => {
         id: `ms_${Date.now()}`,
         monthYear,
         sales,
-        orderIds,
         orderCount,
+        orderIds,
         postedAt: new Date().toISOString(),
       };
       // Mark orders as archived
