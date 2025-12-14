@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ShoppingCart, Package, LogOut, User as UserIcon } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Package, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,9 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { ChevronDown } from 'lucide-react';
-
 
 type ShopHeaderProps = {
   onCartOpen: () => void;
@@ -49,13 +46,8 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
     }
   }
 
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  }
-
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm animate-in">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/80 p-4 backdrop-blur-sm">
       <div className="container mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="hidden md:block">
@@ -106,18 +98,19 @@ export function ShopHeader({ onCartOpen }: ShopHeaderProps) {
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline">
-                    <span className="hidden sm:inline">Your Account</span>
+                    <UserIcon className="h-4 w-4" />
+                    <span className="ml-2 hidden sm:inline">{user.displayName || 'My Account'}</span>
                     <ChevronDown className="ml-2 h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>{user.displayName || 'My Account'}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild><Link href="/my-orders" className="w-full justify-between"><span>My Orders</span><Package /></Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/my-orders" className="w-full flex justify-between items-center"><span>My Orders</span><Package className="h-4 w-4"/></Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="w-full justify-between">
+                  <DropdownMenuItem onClick={handleLogout} className="w-full flex justify-between items-center">
                     <span>Log out</span>
-                    <LogOut />
+                    <LogOut className="h-4 w-4"/>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

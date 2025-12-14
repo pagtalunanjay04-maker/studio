@@ -168,7 +168,7 @@ const Sidebar = React.forwardRef<
     {
       side = "left",
       variant = "sidebar",
-      collapsible = "offcanvas",
+      collapsible = "icon",
       className,
       children,
       ...props
@@ -517,7 +517,7 @@ const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = "SidebarMenuItem"
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group relative flex w-full items-center justify-start gap-3 overflow-hidden rounded-md p-2 text-left text-sidebar-foreground/80 outline-none ring-sidebar-ring transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 [&>span:last-child]:truncate [&>svg]:size-5 [&>svg]:shrink-0",
+  "peer/menu-button group relative flex w-full items-center justify-start gap-3 overflow-hidden rounded-md p-2 text-left text-sidebar-foreground/80 outline-none ring-sidebar-ring transition-all hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-[[data-sidebar=menu-action]]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 [&>span:last-child]:truncate [&>svg]:size-5 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -571,22 +571,7 @@ const SidebarMenuButton = React.forwardRef<
         className={cn(sidebarMenuButtonVariants({ variant, size, className }))}
         {...props}
       >
-        <>
-            {isActive && (
-              <div
-                data-sidebar="menu-active-indicator"
-                className={cn(
-                  'absolute top-1/2 h-full -translate-y-1/2 rounded-md transition-all',
-                  'group-data-[collapsible=icon]:left-1.5 group-data-[collapsible=icon]:top-1/2 group-data-[collapsible=icon]:h-5 group-data-[collapsible=icon]:w-5',
-                  'left-1 w-[calc(100%-8px)] bg-sidebar-primary/10',
-                  'data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground'
-                )}
-              />
-            )}
-            <div className="relative flex items-center gap-3">
-              {children}
-            </div>
-        </>
+        {children}
       </Comp>
     )
 

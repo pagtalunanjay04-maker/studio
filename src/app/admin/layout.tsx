@@ -6,7 +6,7 @@ import { useAppContext } from '@/contexts/AppContext';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PanelLeft, LogOut, Sun, Moon } from 'lucide-react';
+import { PanelLeft, LogOut } from 'lucide-react';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,9 +20,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { useUser, useAuth } from '@/firebase';
+import { useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { useTheme } from 'next-themes';
 
 
 function AuthGuard({ children }: { children: ReactNode }) {
@@ -62,11 +61,9 @@ export default function AdminLayout({
 }>) {
   const pathname = usePathname();
   const { dispatch } = useAppContext();
-  const { user } = useUser();
   const auth = useAuth();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
-  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
     setIsClient(true);
@@ -79,11 +76,6 @@ export default function AdminLayout({
       }
       router.push('/admin/login');
   };
-  
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'A';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  }
 
   if (pathname === '/admin/login') {
     return <>{children}</>;
@@ -112,11 +104,7 @@ export default function AdminLayout({
             </SidebarTrigger>
             <div>{/* Placeholder to balance flexbox */}</div>
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-                  <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                  <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                  <span className="sr-only">Toggle theme</span>
-              </Button>
+              <ThemeToggle />
                <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="ghost" size="icon">

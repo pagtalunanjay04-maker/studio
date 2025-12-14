@@ -54,10 +54,9 @@ export function AdminSidebar() {
                     size="lg"
                     isActive={pathname.startsWith(item.href)}
                     tooltip={item.label}
-                    className="group"
                 >
                     <Link href={item.href}>
-                        <item.icon className="group-data-[active=true]:text-sidebar-primary-foreground" />
+                        <item.icon />
                         <span className="text-base font-normal">{item.label}</span>
                         {item.badge && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
                     </Link>
