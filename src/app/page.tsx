@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { HardHat } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { use, useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import { AppContext } from '@/contexts/AppContext';
 
 export default function Home() {
   const router = useRouter();
-  const context = use(AppContext);
+  const context = useContext(AppContext);
 
   useEffect(() => {
     if (context?.isAdmin) {
