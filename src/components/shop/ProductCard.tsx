@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Product } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +12,17 @@ import { useToast } from '@/hooks/use-toast';
 import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '../ui/input';
+import { useUser } from '@/firebase';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 type ProductCardProps = {
   product: Product;
@@ -19,11 +31,13 @@ type ProductCardProps = {
 export function ProductCard({ product }: ProductCardProps) {
   const { dispatch } = useAppContext();
   const { toast } = useToast();
+  const { user } = useUser();
   const isPerKg = product.unit === 'kg';
   const step = isPerKg ? 0.1 : 1;
   const minQuantity = isPerKg ? 0.1 : 1;
   
   const [quantity, setQuantity] = useState(minQuantity);
+  const [isAuthAlertOpen, setAuthAlertOpen] = useState(false);
 
   const handleQuantityChange = (newQuantity: number) => {
     if (newQuantity > product.stock) {
@@ -36,6 +50,11 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   const handleAddToCart = () => {
+    if (!user) {
+      setAuthAlertOpen(true);
+      return;
+    }
+
     if (product.stock <= 0) {
       toast({
         title: 'Out of Stock',
@@ -55,6 +74,7 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
+    <>
     <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lg">
       <CardHeader className="p-0">
         <div className="relative h-48 w-full">
@@ -108,5 +128,23 @@ export function ProductCard({ product }: ProductCardProps) {
         </Button>
       </CardFooter>
     </Card>
+
+    <AlertDialog open={isAuthAlertOpen} onOpenChange={setAuthAlertOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Authentication Required</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Users are required to sign up or log in before they can purchase products and manage their orders.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction asChild>
+                    <Link href="/login">Login / Sign Up</Link>
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
