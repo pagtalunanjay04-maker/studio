@@ -15,7 +15,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_001',
     name: 'Claw Hammer',
-    description: '',
+    description: 'A classic claw hammer for general-purpose use.',
     price: 15.99,
     stock: 50,
     unit: 'piece',
@@ -25,7 +25,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_002',
     name: 'Screwdriver Set',
-    description: '',
+    description: '6-piece set with Phillips and flat-head screwdrivers.',
     price: 22.50,
     stock: 35,
     unit: 'piece',
@@ -35,7 +35,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_003',
     name: 'Combination Wrench Set',
-    description: '',
+    description: '12-piece metric wrench set for various nuts and bolts.',
     price: 45.00,
     stock: 20,
     unit: 'piece',
@@ -45,7 +45,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_004',
     name: 'Interior Paint (White)',
-    description: '',
+    description: '1-gallon can of premium, low-VOC white interior paint.',
     price: 35.00,
     stock: 40,
     unit: 'piece',
@@ -55,7 +55,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_005',
     name: 'Common Nails',
-    description: '',
+    description: 'Versatile nails for general construction and woodworking.',
     price: 5.50,
     stock: 100, // in kgs
     unit: 'kg',
@@ -65,7 +65,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_006',
     name: 'Drywall Screws',
-    description: '',
+    description: 'Fine-thread screws for attaching drywall to metal studs.',
     price: 8.75,
     stock: 120, // in kgs
     unit: 'kg',
@@ -75,7 +75,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_007',
     name: 'Retractable Tape Measure',
-    description: '',
+    description: '25-foot tape measure with a durable, easy-to-read blade.',
     price: 12.00,
     stock: 60,
     unit: 'piece',
@@ -85,7 +85,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'prod_008',
     name: 'Cordless Power Drill',
-    description: '',
+    description: '18V cordless drill with two batteries and a charger.',
     price: 89.99,
     stock: 15,
     unit: 'piece',
@@ -95,7 +95,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     {
     id: 'prod_009',
     name: 'Sandpaper Pack',
-    description: '',
+    description: 'Assorted grit pack for sanding wood, metal, and plastics.',
     price: 9.99,
     stock: 75,
     unit: 'piece',
@@ -105,11 +105,11 @@ export const DEFAULT_PRODUCTS: Product[] = [
     {
     id: 'prod_010',
     name: 'Safety Goggles',
-    description: '',
+    description: 'Clear, anti-fog safety goggles for eye protection.',
     price: 7.25,
     stock: 100,
     unit: 'piece',
     imageUrl: productPlaceholders.find(p => p.id === 'safety-goggles')?.imageUrl || '',
-    imageHint: productPlaceholders.find(p => p.id === 'safety-goggles')?.imageHint || 'safety-goggles'
+    imageHint: productPlaceholders.find(p => p.id === 'safety-goggles')?.imageHint || 'safety goggles'
   }
 ];
