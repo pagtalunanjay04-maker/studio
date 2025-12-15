@@ -21,9 +21,8 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Order } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
-import { Printer, CheckCircle, Ban } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import { CheckCircle, Ban } from 'lucide-react';
+import { useState } from 'react';
 import { useAppContext } from '@/contexts/AppContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,20 +37,14 @@ type OrderDetailsProps = {
 };
 
 export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps) {
-  const { shopInfo, dispatch } = useAppContext();
+  const { dispatch } = useAppContext();
   const { toast } = useToast();
-  const receiptRef = useRef(null);
 
   const [isApproveDialogOpen, setApproveDialogOpen] = useState(false);
   const [isDeclineDialogOpen, setDeclineDialogOpen] = useState(false);
   const [deliveryDate, setDeliveryDate] = useState('');
   const [deliveryMessage, setDeliveryMessage] = useState('');
   const [declineReason, setDeclineReason] = useState('');
-
-  const handlePrint = useReactToPrint({
-    content: () => receiptRef.current,
-    documentTitle: `Receipt-Order-${order?.id.split('_')[1]}`,
-  });
 
   const handleOpenApproveDialog = () => {
     setDeliveryDate('');
@@ -109,18 +102,12 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
         <SheetContent className="sm:max-w-lg flex flex-col">
           <div className="flex-grow">
             <ScrollArea className="h-full pr-6">
-                <div ref={receiptRef} className="print:p-4 print:text-black">
+                <div>
                     <SheetHeader className="text-left">
                     <SheetTitle className="font-headline text-2xl print:text-3xl">Order #{order.id.split('_')[1]}</SheetTitle>
                     <SheetDescription>
                         Details for order placed on {new Date(order.date).toLocaleString()}.
                     </SheetDescription>
-                    <div className="print:block hidden text-center my-4">
-                        <h2 className="font-bold text-xl">{shopInfo.name}</h2>
-                        <p className="text-sm">{shopInfo.location}</p>
-                        <p className="text-sm">{shopInfo.contact}</p>
-                        <p className="text-xs mt-2">Date: {new Date(order.date).toLocaleString()}</p>
-                    </div>
                     </SheetHeader>
                     <Separator className="my-4" />
                 
@@ -168,10 +155,6 @@ export function OrderDetails({ order, isOpen, onOpenChange }: OrderDetailsProps)
                     </Button>
                 </div>
             )}
-            <Button onClick={handlePrint} className="w-full" variant="outline">
-              <Printer className="mr-2 h-4 w-4" />
-              Print Receipt
-            </Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
