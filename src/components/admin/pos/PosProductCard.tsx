@@ -80,30 +80,28 @@ export function PosProductCard({ product }: PosProductCardProps) {
          </p>
       </CardContent>
       <CardFooter className="p-3 pt-0 flex flex-col items-stretch gap-3">
-        <div className="flex justify-between items-center">
-            <div className="flex items-center gap-1.5">
-                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
-                    <Minus size={14} />
-                </Button>
-                <Input
-                    type="number"
-                    value={isPerKg ? quantity.toFixed(1) : quantity}
-                    onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
-                    className="h-8 w-16 text-center"
-                    step={step}
-                    min={minQuantity}
-                    max={product.stock}
-                    disabled={product.stock <= 0}
-                />
-                <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
-                    <Plus size={14} />
-                </Button>
-            </div>
-            <Button onClick={handleAddToCart} disabled={product.stock <= 0} size="sm" className="transition-transform active:scale-95">
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Add to Sale
-            </Button>
+        <div className="flex justify-center items-center gap-2">
+          <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity - step)} disabled={product.stock <= 0}>
+              <Minus size={14} />
+          </Button>
+          <Input
+              type="number"
+              value={isPerKg ? quantity.toFixed(1) : quantity}
+              onChange={(e) => handleQuantityChange(parseFloat(e.target.value) || 0)}
+              className="h-8 w-20 text-center font-bold"
+              step={step}
+              min={minQuantity}
+              max={product.stock}
+              disabled={product.stock <= 0}
+          />
+          <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" onClick={() => handleQuantityChange(quantity + step)} disabled={quantity >= product.stock}>
+              <Plus size={14} />
+          </Button>
         </div>
+        <Button onClick={handleAddToCart} disabled={product.stock <= 0} className="w-full transition-transform active:scale-95">
+            <ShoppingCart className="mr-2 h-4 w-4" />
+            Add to Sale
+        </Button>
       </CardFooter>
     </Card>
   );
